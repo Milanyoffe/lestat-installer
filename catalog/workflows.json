@@ -159,41 +159,97 @@
       "id": "dataset-generator",
       "name": "Dataset Generator",
       "tag": "Training",
-      "description": "One face + one body reference -> 24 captioned shots of the same fictional character (angles, expressions, outfits, light), ready for LoRA training.",
+      "description": "A face picture + a body picture of one fictional character in, 24 photos of the same character out in one run: close-ups from every side, expressions, full-body angles and 11 lifestyle scenes, ready for character-LoRA training. Qwen3-VL writes a Model DNA identity paragraph from both pictures; Qwen Image 2.1 (REDQW21 Unlocked v2) makes the 24 images. Redo one image by changing its seed. Optional SeedVR2 upscale and Krea 2 realism pass. Qwen Image 2.1 is under a non-commercial research license. AI-generated fictional adults only.",
       "workflow": "lestat_dataset_generator.json",
-      "min_comfyui": "0.46.0",
+      "min_comfyui": "0.42.1",
       "files": [
         {
-          "name": "qwen_image_edit_2511_fp8mixed.safetensors",
+          "name": "REDQW21-UNLOCKED-v2-FP8-ComfyMCP-builtwithqwen.safetensors",
           "folder": "diffusion_models",
-          "size": 20533762817,
-          "sha256": "c9fdc158e46d3b61ef75f21ae866ca2fe808bf4a53643120d1c1e87c19280a4e",
-          "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit/resolve/main/split_files/diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors",
-          "license": "Apache-2.0"
+          "size": 7116801326,
+          "sha256": "0efb5aeb2b372025042e320c2e35c66ec6681ef54ad5de88a652ab19cc63ad92",
+          "url": "https://civitai.com/api/download/models/3370753?fileId=3258921",
+          "license": "Qwen Research License (non-commercial) + Civitai terms of the RedCraft author"
         },
         {
-          "name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "name": "qwen3vl_8b_bf16.safetensors",
           "folder": "text_encoders",
-          "size": 9384670680,
-          "sha256": "cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4",
-          "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+          "size": 17534334616,
+          "sha256": "68bdc82bc1b66851162ae656225e7e2068166b603db19bd5d5a3b90eb12669a9",
+          "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors",
+          "license": "Apache-2.0 (Qwen3-VL)"
+        },
+        {
+          "name": "qwen_image_2.1_vae_bf16.safetensors",
+          "folder": "vae",
+          "size": 675509688,
+          "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9",
+          "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors",
+          "license": "Qwen Research License (non-commercial)"
+        },
+        {
+          "name": "qwen21_nsfw_lora_v2.safetensors",
+          "folder": "loras",
+          "size": 79744352,
+          "sha256": "83aba822ad8ee10a1e836828f5088259d93bce7b5f3419b46dbc0258c2be46a9",
+          "url": "https://civitai.com/api/download/models/3357315?fileId=3244894",
+          "license": "Civitai: commercial use allowed by the author"
+        },
+        {
+          "name": "lenovo_qwen21.safetensors",
+          "folder": "loras",
+          "size": 79743896,
+          "sha256": "7f1e95c3ec1e9c7cea197f7b6f80f601af8e6b479f6ead78ab16df542f447c0e",
+          "url": "https://civitai.com/api/download/models/3349565",
+          "license": "Civitai: commercial use allowed by the author"
+        },
+        {
+          "name": "bfs_head_v1.1_qwen_2.1.safetensors",
+          "folder": "loras",
+          "size": 260096144,
+          "sha256": "d1d748d5601077f3b6d05766f6823510e901970d916afa404a97e85dc92fa88e",
+          "url": "https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/resolve/main/bfs_head_v1.1_qwen_2.1.safetensors",
+          "license": "MIT"
+        },
+        {
+          "name": "seedvr2_ema_7b_fp16.safetensors",
+          "folder": "SEEDVR2",
+          "size": 16479334424,
+          "sha256": "7b8241aa957606ab6cfb66edabc96d43234f9819c5392b44d2492d9f0b0bbe4a",
+          "url": "https://huggingface.co/numz/SeedVR2_comfyUI/resolve/main/seedvr2_ema_7b_fp16.safetensors",
           "license": "Apache-2.0"
         },
         {
-          "name": "qwen_image_vae.safetensors",
-          "folder": "vae",
-          "size": 253806246,
-          "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
-          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors",
+          "name": "ema_vae_fp16.safetensors",
+          "folder": "SEEDVR2",
+          "size": 501324814,
+          "sha256": "20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1",
+          "url": "https://huggingface.co/numz/SeedVR2_comfyUI/resolve/main/ema_vae_fp16.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "krea2_turbo_fp8_scaled.safetensors",
+          "folder": "diffusion_models",
+          "size": 13141730784,
+          "sha256": "eb4dd8c612cfd10f64f25b057e6e6bbcb5737c94a7372177e456dbf7579502f1",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors",
           "license": "Krea 2 Community License"
         },
         {
-          "name": "Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
-          "folder": "loras",
-          "size": 849608296,
-          "sha256": "a9e81a58a78f260f67b337a6f615e8fa4cd3bc79847c77b7d61a581b789b1ba8",
-          "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
-          "license": "Apache-2.0"
+          "name": "qwen3vl_4b_fp8_scaled.safetensors",
+          "folder": "text_encoders",
+          "size": 5242467968,
+          "sha256": "54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+          "license": "Krea 2 Community License"
+        },
+        {
+          "name": "krea2RealVae_v10.safetensors",
+          "folder": "vae",
+          "size": 507591212,
+          "sha256": "0dbbe0baeca04c2b98d2f3809c6f595608939809c88b695ba971368f17c874b8",
+          "url": "https://civitai.com/api/download/models/3068442",
+          "license": "Civitai: commercial use allowed by the author"
         }
       ],
       "nodes": [
@@ -201,6 +257,11 @@
           "name": "rgthree-comfy",
           "repo": "https://github.com/rgthree/rgthree-comfy",
           "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
+        },
+        {
+          "name": "ComfyUI-SeedVR2_VideoUpscaler",
+          "repo": "https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler",
+          "ref": "690cc39379c1481159ddd451368dbf2295930fc6"
         }
       ]
     },
