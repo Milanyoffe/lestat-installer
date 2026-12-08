@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lestat Installer</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#09090B;--s1:#0F0F13;--s2:#15151A;--s3:#1B1B21;--line:#1E1E25;--line2:#2A2A33;--ink:#EDEDF0;--dim:#8B8B97;--faint:#55555F;
+    --accent:#7C4DEB;--accent2:#A08AF0;--acc:124,77,235;--ok:#34D399;--err:#F0788A;--ease:cubic-bezier(.2,.7,.1,1)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:400 14.5px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.06;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  a,button{color:inherit;font:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+  svg.i{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .app{position:relative;z-index:1;display:grid;grid-template-columns:244px 1fr;min-height:100vh}
+
+  aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;border-right:1px solid var(--line);background:rgba(15,15,19,.85)}
+  .brand{display:flex;align-items:center;justify-content:space-between;padding:24px 22px 26px}
+  .brand img{height:27px;display:block}
+  .brand span{font:500 10px/1 Inter;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+  .navl{font:500 10.5px/1 Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:0 22px 8px}
+  nav a{display:flex;align-items:center;gap:11px;margin:1px 10px;padding:9px 12px;border-radius:9px;color:var(--dim);transition:background .25s,color .25s}
+  nav a:hover{background:var(--s2);color:var(--ink)}
+  nav a.on{background:var(--s3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+  nav a .ct{margin-left:auto;font-size:11.5px;color:var(--faint)}
+  .side-end{margin-top:auto;padding:16px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
+  .comfy{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line2);font-weight:500}
+  .comfy:hover{box-shadow:inset 0 0 0 1px #3b2d6b}
+  .comfy i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(52,211,153,.15)}
+  .comfy svg{margin-left:auto;color:var(--faint)}
+  .ver{font-size:11.5px;color:var(--faint);padding:0 4px}
+
+  main{min-width:0}
+  .demo{display:flex;align-items:center;justify-content:center;gap:10px;height:36px;background:#120d1f;border-bottom:1px solid #2b2145;font-size:12.5px;color:#b9a8ef}
+  .page{max-width:1120px;margin:0 auto;padding:52px 44px 140px}
+  .kicker{font:500 11px/1 Inter;letter-spacing:.18em;text-transform:uppercase;color:var(--accent2)}
+  h1{font:300 42px/1.1 Jost,Inter,sans-serif;letter-spacing:-.01em;margin:14px 0 0}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{margin:10px 0 0;color:var(--dim);max-width:640px}
+  .warnline{margin-top:18px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:11px;background:#1b150b;box-shadow:inset 0 0 0 1px #3a2c12;color:#e8d3a8;font-size:13px;max-width:760px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:34px}
+  .wf{position:relative;display:flex;flex-direction:column;padding:22px;border-radius:16px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .3s,transform .3s var(--ease);overflow:hidden}
+  .wf:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+  .wf.running{box-shadow:inset 0 0 0 1px #3b2d6b,0 30px 60px -30px rgba(var(--acc),.45)}
+  .wf .top{display:flex;align-items:center;justify-content:space-between}
+  .num{font:500 11.5px/1 Inter;color:var(--faint)}
+  .chip{font:600 10px/1 Inter;letter-spacing:.12em;text-transform:uppercase;padding:6px 8px;border-radius:6px;color:var(--accent2);background:#1a1530;box-shadow:inset 0 0 0 1px #2f2450}
+  .chip.ok{color:var(--ok);background:#0f1f19;box-shadow:inset 0 0 0 1px #1f4434}
+  .chip.run{color:#fff;background:var(--accent);box-shadow:none}
+  .chip.err{color:var(--err);background:#2a1218;box-shadow:inset 0 0 0 1px #4a1f28}
+  .wf h3{margin:18px 0 6px;font:400 22px/1.2 Jost,Inter,sans-serif}
+  .wf p{margin:0;color:var(--dim);font-size:13.5px}
+  .meta{display:flex;gap:16px;margin:20px 0 18px;font-size:12.5px;color:var(--faint)}
+  .meta b{color:var(--ink);font-weight:500}
+  .wf .act{margin-top:auto;display:flex;align-items:center;gap:10px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border-radius:10px;font-weight:500;font-size:13.5px;background:var(--ink);color:#0A0A0C;transition:transform .3s var(--ease),box-shadow .3s,opacity .3s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px -10px rgba(var(--acc),.7)}
+  .btn.ghost{background:var(--s2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+  .btn.ghost:hover{box-shadow:inset 0 0 0 1px #3a3a46}
+  .btn.done{background:#0f1f19;color:var(--ok);box-shadow:inset 0 0 0 1px #1f4434;cursor:default;transform:none}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .link{font-size:13px;color:var(--dim)}.link:hover{color:var(--ink)}
+  .prog{margin-top:auto}
+  .bar{height:5px;border-radius:9px;background:var(--line2);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s var(--ease)}
+  .pl{display:flex;justify-content:space-between;margin-top:9px;font-size:12px;color:var(--dim)}
+  .pl .now{color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+  .files{margin:4px 0 18px;padding:12px 14px;border-radius:11px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font:400 12px/1.9 'JetBrains Mono',monospace;color:var(--dim)}
+  .files div{display:flex;justify-content:space-between;gap:12px}
+  .files span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .files .y{color:var(--ok)}
+  .files .h{font:500 10px/2.4 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+
+  .panel{margin-top:30px;padding:22px;border-radius:16px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line)}
+  .panel h2{margin:0 0 14px;font:500 14px/1 Inter;display:flex;justify-content:space-between}
+  .panel h2 span{font-weight:400;color:var(--faint);font-size:12.5px}
+  .form{display:grid;grid-template-columns:1fr 220px auto;gap:10px}
+  .form.two{grid-template-columns:1fr auto}
+  input,select{height:42px;padding:0 13px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);font:400 13.5px Inter;box-shadow:inset 0 0 0 1px var(--line2);outline:none;transition:box-shadow .25s;min-width:0}
+  input:focus,select:focus{box-shadow:inset 0 0 0 1px var(--accent),0 0 0 4px rgba(var(--acc),.15)}
+  .hint{margin-top:10px;font-size:12.5px;color:var(--faint)}
+  .rows{display:flex;flex-direction:column}
+  .rowi{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .rowi:last-child{border:0}
+  .rowi .f{font:500 11px/1 Inter;letter-spacing:.06em;color:var(--accent2);padding:5px 7px;border-radius:6px;background:#1a1530;white-space:nowrap}
+  .rowi .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:12.5px}
+  .rowi .s{color:var(--faint);font-size:12px;white-space:nowrap}
+  .empty{color:var(--faint);font-size:13px}
+  .field{display:block;margin-bottom:14px}
+  .field span{display:block;font-size:12.5px;color:var(--dim);margin-bottom:7px}
+  .field input{width:100%}
+  .set{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok);margin-left:8px}
+
+  /* activity drawer */
+  .act-dock{position:fixed;right:22px;bottom:22px;z-index:20;width:360px;max-height:56vh;display:flex;flex-direction:column;border-radius:16px;background:rgba(15,15,19,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px var(--line2),0 40px 80px -30px #000;transition:transform .45s var(--ease),opacity .45s;overflow:hidden}
+  .act-dock.hide{transform:translateY(20px);opacity:0;pointer-events:none}
+  .act-dock header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:500;font-size:13px}
+  .act-dock header button{color:var(--faint);font-size:12px}.act-dock header button:hover{color:var(--ink)}
+  .jobs{overflow:auto;padding:6px 16px 12px}
+  .job{padding:12px 0;border-bottom:1px solid var(--line)}
+  .job:last-child{border:0}
+  .job .t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+  .job .t b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .job .d{margin-top:6px;font-size:11.5px;color:var(--faint)}
+  .job .e{margin-top:6px;font-size:12px;color:var(--err)}
+  .job .bar{margin-top:8px;height:3px}
+  .job .x{font-size:11.5px;color:var(--faint)}.job .x:hover{color:var(--err)}
+  .restart{margin:4px 16px 14px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#120f1d;box-shadow:inset 0 0 0 1px #2b2145;font-size:12.5px;color:#cbbff0}
+  .restart .btn{margin-left:auto;height:30px;padding:0 11px;font-size:12px}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;z-index:40;padding:11px 16px;border-radius:11px;background:var(--s3);box-shadow:inset 0 0 0 1px var(--line2),0 20px 40px -10px #000;font-size:13.5px;transition:all .4s var(--ease);pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{color:var(--err)}
+
+  @media (max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.side-end{display:none}nav{display:flex;overflow:auto;padding-bottom:10px}nav a{white-space:nowrap}
+    .page{padding:34px 18px 160px}h1{font-size:32px}.form{grid-template-columns:1fr}.act-dock{left:12px;right:12px;width:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside>
+  <div class="brand"><img src="logo.svg" alt="lestat"><span>Installer</span></div>
+  <div class="navl">Menu</div>
+  <nav id="nav"></nav>
+  <div class="side-end">
+   <a class="comfy" id="comfy" target="_blank" rel="noopener"><i></i>Open ComfyUI<svg class="i" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+   <div class="ver" id="ver"></div>
+  </div>
+ </aside>
+ <main><div id="demo"></div><div class="page" id="page"></div></main>
+</div>
+<div class="act-dock hide" id="dock"><header><span>Activity</span><button id="clear">Hide</button></header><div id="restart"></div><div class="jobs" id="jobs"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gb=b=>!b?'—':b>=1e9?(b/1e9).toFixed(b>=1e10?0:1)+' GB':(b/1e6).toFixed(0)+' MB';
+const rate=b=>b?(b>=1e9?(b/1e9).toFixed(1)+' GB/s':(b/1e6).toFixed(0)+' MB/s'):'';
+const P={wf:'<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h2a2 2 0 012 2v6a2 2 0 002 2"/>',
+ model:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+ node:'<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 01-10 0zM12 16v5"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+ dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+ warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
+
+let S=null,view=(location.hash||'#workflows').slice(1),open=new Set(),dockHidden=false,timer;
+const toast=(t,bad)=>{const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2600)};
+
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-Lestat':'1'},body:JSON.stringify(body)}:{headers:{'X-Lestat':'1'}});
+  if(r.status===401){location.href='/login';throw new Error('Sign in first')}
+  const j=await r.json().catch(()=>({error:'Bad response'}));
+  if(!r.ok)throw new Error(j.error||'Request failed');return j;
+}
+async function refresh(){
+  try{S=await api('/api/state')}catch(e){return}
+  render();
+  const busy=S.jobs.some(j=>j.status==='running'||j.status==='queued');
+  clearTimeout(timer);timer=setTimeout(refresh,busy?700:4000);
+}
+function activeJob(name){return S.jobs.find(j=>j.kind==='workflow'&&j.title===name&&(j.status==='running'||j.status==='queued'))}
+
+/* ---- views ---- */
+function navHtml(){
+  const items=[['workflows','wf','Workflows',S.catalog.length],['models','model','Custom models',S.models.length],['nodes','node','Custom nodes',S.nodes.length],['settings','key','Settings','']];
+  return items.map(([id,i,t,c])=>`<a href="#${id}" class="${view===id?'on':''}">${ic(i)}${t}<span class="ct">${c}</span></a>`).join('');
+}
+function vWorkflows(){
+  return `<div class="kicker">Lestat Toolkit</div><h1>Install a workflow<em>.</em></h1>
+   <p class="lead">One click downloads every model and custom node the workflow needs, into the right ComfyUI folders. The workflow then shows up in ComfyUI under Workflows, ready to open.</p>
+   ${S.catalogNote?`<div class="warnline">${ic('warn')}<div>${esc(S.catalogNote)}</div></div>`:''}
+   <div class="grid">${S.catalog.map((w,i)=>{
+     const j=activeJob(w.name),pct=j&&j.total?Math.min(100,j.done/j.total*100):0,cur=j&&j.steps.find(s=>s.state==='running'||s.state==='checking');
+     const chip=j?`<span class="chip run">${j.status==='queued'?'Queued':'Installing'}</span>`:w.installed?`<span class="chip ok">Installed</span>`:`<span class="chip">${esc(w.tag||'Ready')}</span>`;
+     return `<div class="wf ${j?'running':''}">
+      <div class="top"><span class="num">${String(i+1).padStart(2,'0')}</span>${chip}</div>
+      <h3>${esc(w.name)}</h3><p>${esc(w.description)}</p>
+      <div class="meta"><span><b>${gb(w.size)}</b> total</span><span><b>${w.files.length}</b> models</span><span><b>${w.nodes.length}</b> nodes</span></div>
+      ${open.has(w.id)?`<div class="files"><div class="h">Models</div>${w.files.map(f=>`<div><span>${esc(f.folder)}/${esc(f.name)}</span><span class="${f.present?'y':''}">${f.present?'✓':gb(f.size)}</span></div>`).join('')}
+        ${w.nodes.length?`<div class="h">Custom nodes</div>${w.nodes.map(n=>`<div><span>${esc(n.name)}</span><span class="${n.present?'y':''}">${n.present?'✓':esc(n.ref)}</span></div>`).join('')}`:''}</div>`:''}
+      ${j?`<div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><div class="pl"><span class="now">${esc(cur?(cur.state==='checking'?'Checking '+cur.name:cur.name):'Waiting…')}</span><span>${Math.floor(pct)}% · ${gb(j.done)} / ${gb(j.total)} ${rate(j.speed)?'· '+rate(j.speed):''}</span></div></div>`
+        :`<div class="act">${w.installed?`<span class="btn done">${ic('check')}Installed</span>`:`<button class="btn" data-install="${esc(w.id)}">${ic('dl')}Install</button>`}<button class="link" data-files="${esc(w.id)}">${open.has(w.id)?'Hide files':'Show files'}</button></div>`}
+     </div>`}).join('')}</div>`;
+}
+function vModels(){
+  return `<div class="kicker">Your files</div><h1>Custom models<em>.</em></h1>
+   <p class="lead">Paste a direct download link, like your character LoRA, and choose the folder it goes to.</p>
+   <div class="panel"><h2>Download a model</h2>
+    <form class="form" id="fm"><input id="murl" placeholder="https://huggingface.co/…/resolve/main/model.safetensors" autocomplete="off">
+     <select id="mfolder">${S.folders.map(f=>`<option ${f==='loras'?'selected':''}>${esc(f)}</option>`).join('')}</select>
+     <button class="btn">${ic('dl')}Download</button></form>
+    <div class="hint">Links from Hugging Face or Civitai that need an account use the tokens in Settings.</div></div>
+   <div class="panel"><h2>On this pod <span>${S.models.length} files</span></h2>
+    <div class="rows">${S.models.length?S.models.map(m=>`<div class="rowi"><span class="f">${esc(m.folder)}</span><span class="n">${esc(m.name)}</span><span class="s">${gb(m.size)}</span></div>`).join(''):'<div class="empty">Nothing downloaded yet.</div>'}</div></div>`;
+}
+function vNodes(){
+  return `<div class="kicker">Extensions</div><h1>Custom nodes<em>.</em></h1>
+   <p class="lead">Paste a GitHub repository link. It is installed into ComfyUI with its Python requirements. Restart ComfyUI after.</p>
+   <div class="panel"><h2>Install a node pack</h2>
+    <form class="form two" id="fn"><input id="nrepo" placeholder="https://github.com/owner/repo" autocomplete="off"><button class="btn">${ic('dl')}Install</button></form>
+    <div class="hint">Only install nodes you trust. A node pack runs code on this pod.</div></div>
+   <div class="panel"><h2>Installed <span>${S.nodes.length} packs</span></h2>
+    <div class="rows">${S.nodes.length?S.nodes.map(n=>`<div class="rowi"><span class="f">node</span><span class="n">${esc(n)}</span></div>`).join(''):'<div class="empty">No custom nodes yet.</div>'}</div></div>`;
+}
+function vSettings(){
+  return `<div class="kicker">Access</div><h1>Settings<em>.</em></h1>
+   <p class="lead">Some models need you to accept their terms on Hugging Face, or to sign in on Civitai. Add your own tokens here. They stay on this pod.</p>
+   <div class="panel"><form id="fs">
+    <label class="field"><span>Hugging Face token ${S.tokens.hf?'<span class="set">'+ic('check')+'saved</span>':''}</span><input id="thf" type="password" placeholder="${S.tokens.hf?'•••••••• (leave empty to keep)':'hf_…'}" autocomplete="off"></label>
+    <label class="field"><span>Civitai token ${S.tokens.civitai?'<span class="set">'+ic('check')+'saved</span>':''}</span><input id="tcv" type="password" placeholder="${S.tokens.civitai?'•••••••• (leave empty to keep)':'Your Civitai API key'}" autocomplete="off"></label>
+    <label class="field"><span>Lestat Toolkit username ${S.tokens.lestat_user?'<span class="set">'+ic('check')+'saved</span>':''}</span><input id="tlu" type="text" placeholder="${S.tokens.lestat_user?'(leave empty to keep)':'The username from your Lestat email'}" autocomplete="off"></label>
+    <label class="field"><span>Lestat Toolkit key ${S.tokens.lestat_key?'<span class="set">'+ic('check')+'saved</span>':''}</span><input id="tlk" type="password" placeholder="${S.tokens.lestat_key?'•••••••• (leave empty to keep)':'The key from your Lestat email'}" autocomplete="off"></label>
+    <button class="btn">Save</button></form></div>
+   <p class="lead" style="margin-top:22px">The Toolkit username and key download the Lestat workflows. They are the same ones you use to sign in to the Toolkit.</p>
+   <form method="post" action="/logout"><button class="btn ghost">Sign out</button></form>`;
+}
+function jobsHtml(){
+  return S.jobs.slice(0,12).map(j=>{
+    const pct=j.total?Math.min(100,j.done/j.total*100):(j.status==='done'?100:0);
+    const st={queued:'Queued',running:Math.floor(pct)+'%',done:'Done',error:'Failed',cancelled:'Cancelled'}[j.status];
+    const live=j.status==='running'||j.status==='queued';
+    return `<div class="job"><div class="t"><b>${esc(j.title)}</b><span style="color:${j.status==='done'?'var(--ok)':j.status==='error'?'var(--err)':'var(--dim)'};font-size:12px">${st}</span></div>
+     ${live?`<div class="bar"><i style="width:${pct}%"></i></div><div class="d" style="display:flex;justify-content:space-between"><span>${gb(j.done)} / ${gb(j.total)} ${rate(j.speed)?'· '+rate(j.speed):''}</span><button class="x" data-cancel="${j.id}">Cancel</button></div>`:''}
+     ${j.error?`<div class="e">${esc(j.error)}</div>`:''}</div>`}).join('');
+}
+function render(){
+  if(!S)return;
+  $('#nav').innerHTML=navHtml();
+  $('#ver').textContent='v'+S.version+(S.demo?' · demo':'');
+  $('#demo').innerHTML=S.demo?`<div class="demo">Demo mode · downloads are simulated, nothing is written to disk</div>`:'';
+  const keep=document.activeElement&&document.activeElement.id,vals={};
+  document.querySelectorAll('#page input').forEach(i=>vals[i.id]=i.value);
+  $('#page').innerHTML=view==='models'?vModels():view==='nodes'?vNodes():view==='settings'?vSettings():vWorkflows();
+  Object.entries(vals).forEach(([k,v])=>{const i=document.getElementById(k);if(i)i.value=v});
+  if(keep){const k=document.getElementById(keep);if(k)k.focus()}
+  const dock=$('#dock'),has=S.jobs.length>0;
+  dock.classList.toggle('hide',!has||dockHidden);
+  $('#jobs').innerHTML=jobsHtml();
+  const needR=S.jobs.some(j=>j.restart&&j.status==='done');
+  $('#restart').innerHTML=needR?`<div class="restart">New nodes were installed.<button class="btn ghost" id="rs">Restart ComfyUI</button></div>`:'';
+}
+
+/* ---- events ---- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-install],[data-files],[data-cancel],#rs,#clear');if(!t)return;
+  try{
+    if(t.dataset.install){await api('/api/install',{id:t.dataset.install});dockHidden=false;toast('Added to the queue')}
+    else if(t.dataset.files){open.has(t.dataset.files)?open.delete(t.dataset.files):open.add(t.dataset.files)}
+    else if(t.dataset.cancel){await api('/api/cancel',{id:t.dataset.cancel})}
+    else if(t.id==='rs'){toast((await api('/api/restart',{})).message)}
+    else if(t.id==='clear'){dockHidden=true}
+  }catch(err){toast(err.message,true)}
+  refresh();
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.getAttribute('action')==='/logout')return;
+  e.preventDefault();
+  try{
+    if(e.target.id==='fm'){await api('/api/model',{url:$('#murl').value,folder:$('#mfolder').value});$('#murl').value='';dockHidden=false;toast('Download started')}
+    if(e.target.id==='fn'){await api('/api/node',{repo:$('#nrepo').value});$('#nrepo').value='';dockHidden=false;toast('Installing node pack')}
+    if(e.target.id==='fs'){const b={};if($('#thf').value)b.hf=$('#thf').value;if($('#tcv').value)b.civitai=$('#tcv').value;if($('#tlu').value)b.lestat_user=$('#tlu').value;if($('#tlk').value)b.lestat_key=$('#tlk').value;await api('/api/settings',b);$('#thf').value=$('#tcv').value=$('#tlu').value=$('#tlk').value='';toast('Saved')}
+  }catch(err){toast(err.message,true)}
+  refresh();
+});
+addEventListener('hashchange',()=>{view=location.hash.slice(1)||'workflows';render();scrollTo(0,0)});
+/* ComfyUI link: on RunPod the proxy host carries the port, so swap 3000 for 8188 */
+const h=location.host;$('#comfy').href=h.includes('-3000.proxy.runpod.net')?location.protocol+'//'+h.replace('-3000.','-8188.'):location.protocol+'//'+location.hostname+':8188';
+refresh();
+</script>
+</body>
+</html>
