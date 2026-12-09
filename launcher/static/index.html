@@ -108,7 +108,6 @@
   /* Hebrew text: right to left, Heebo (Inter has no Hebrew letters). English words inside read correctly. */
   .he{direction:rtl;text-align:right;font-family:Heebo,Inter,sans-serif}
   .lead.he{font-size:15px}
-  .wf p.he{font-size:14px;line-height:1.65}
   .warnline.he,.need.he{text-align:right}
   .rows{display:flex;flex-direction:column}
   .rowi{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
@@ -204,14 +203,13 @@ function vPacks(){
   const byId=Object.fromEntries(S.packs.map(p=>[p.id,p]));
   const pk=(id,opt)=>{const p=byId[id];if(!p)return'';return `<button class="pk ${p.installed?'ok':''} ${opt?'opt':''}" data-goto="${esc(id)}">${p.installed?ic('check'):''}${esc(p.name)}${opt?'<i>optional</i>':''}</button>`};
   return `<div class="kicker">Lestat Toolkit</div><h1>Install a model pack<em>.</em></h1>
-   ${S.catalogNote?`<div class="warnline he" dir="rtl">${ic('warn')}<div>${esc(S.catalogNote)}</div></div>`:''}
    <div class="grid">${S.packs.map((w,i)=>{
      const j=activeJob(w.name),pct=j&&j.total?Math.min(100,j.done/j.total*100):0,cur=j&&j.steps.find(s=>s.state==='running'||s.state==='checking');
      const chip=j?`<span class="chip run">${j.status==='queued'?'Queued':'Installing'}</span>`:w.installed?`<span class="chip ok">Installed</span>`:w.partial?`<span class="chip part">Partly installed</span>`:`<span class="chip">${esc(w.tag||'Ready')}</span>`;
      const need=!j&&w.civitai&&!S.tokens.civitai?`<div class="need he" dir="rtl">${ic('warn')}<div>חלק מה-LoRAs בחבילה מגיעים מ-Civitai. ‏לפני ההתקנה מוסיפים מפתח Civitai במסך <a href="#settings">Settings</a>.</div></div>`:'';
      return `<div class="wf ${j?'running':''}" id="pack-${esc(w.id)}">
       <div class="top"><span class="num">${String(i+1).padStart(2,'0')}</span>${chip}</div>
-      <h3>${esc(w.name)}</h3><div class="var">${esc(w.variant||'')}</div><p class="he" dir="rtl">${esc(w.description)}</p>
+      <h3>${esc(w.name)}</h3><div class="var">${esc(w.variant||'')}</div>
       ${w.used_by&&w.used_by.length?`<div class="used"><b>Used by</b>${w.used_by.map(u=>`<span class="tagw">${esc(u)}</span>`).join('')}</div>`:''}
       <div class="meta"><span><b>${gb(w.size)}</b> total</span>${w.partial?`<span><b>${gb(w.left)}</b> left</span>`:''}<span><b>${w.files.length}</b> files</span><span><b>${w.nodes.length}</b> nodes</span>${w.gpu?`<span><b>${w.gpu} GB</b> GPU</span>`:''}</div>
       ${need}
