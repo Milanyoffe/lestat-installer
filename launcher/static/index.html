@@ -55,7 +55,26 @@
   .chip.ok{color:var(--ok);background:#0f1f19;box-shadow:inset 0 0 0 1px #1f4434}
   .chip.run{color:#fff;background:var(--accent);box-shadow:none}
   .chip.err{color:var(--err);background:#2a1218;box-shadow:inset 0 0 0 1px #4a1f28}
-  .wf h3{margin:18px 0 6px;font:400 22px/1.2 Jost,Inter,sans-serif}
+  .chip.part{color:#e8d3a8;background:#1b150b;box-shadow:inset 0 0 0 1px #3a2c12}
+  .wf h3{margin:18px 0 2px;font:400 24px/1.2 Jost,Inter,sans-serif}
+  .wf .var{font:400 12px/1.5 'JetBrains Mono',monospace;color:var(--accent2);margin-bottom:10px}
+  .used{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--faint)}
+  .used b{font-weight:500;color:var(--dim);margin-right:2px}
+  .tagw{padding:3px 8px;border-radius:6px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line2);color:var(--dim);font-size:11.5px;white-space:nowrap}
+  .need{display:flex;gap:8px;align-items:flex-start;margin:-4px 0 16px;padding:9px 11px;border-radius:10px;background:#1b150b;box-shadow:inset 0 0 0 1px #3a2c12;color:#e8d3a8;font-size:12.5px}
+  .need a{text-decoration:underline;text-underline-offset:2px}
+  .need svg{width:15px;height:15px;margin-top:2px}
+  .wf.flash{box-shadow:inset 0 0 0 1px var(--accent),0 0 0 4px rgba(var(--acc),.18)}
+  .map{display:flex;flex-direction:column}
+  .maprow{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .maprow:last-child{border:0}
+  .maprow .packs{display:flex;flex-wrap:wrap;gap:6px}
+  .pk{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;font-size:12px;background:#1a1530;color:var(--accent2);box-shadow:inset 0 0 0 1px #2f2450;transition:box-shadow .25s}
+  .pk:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+  .pk.ok{background:#0f1f19;color:var(--ok);box-shadow:inset 0 0 0 1px #1f4434}
+  .pk.opt{background:transparent;color:var(--faint);box-shadow:inset 0 0 0 1px var(--line2)}
+  .pk.opt.ok{color:var(--ok)}
+  .pk i{font-style:normal;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
   .wf p{margin:0;color:var(--dim);font-size:13.5px}
   .meta{display:flex;gap:16px;margin:20px 0 18px;font-size:12.5px;color:var(--faint)}
   .meta b{color:var(--ink);font-weight:500}
@@ -120,7 +139,7 @@
   .toast.bad{color:var(--err)}
 
   @media (max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.side-end{display:none}nav{display:flex;overflow:auto;padding-bottom:10px}nav a{white-space:nowrap}
-    .page{padding:34px 18px 160px}h1{font-size:32px}.form{grid-template-columns:1fr}.act-dock{left:12px;right:12px;width:auto}}
+    .page{padding:34px 18px 160px}h1{font-size:32px}.form{grid-template-columns:1fr}.maprow{grid-template-columns:1fr;gap:8px}.act-dock{left:12px;right:12px;width:auto}}
 </style>
 </head>
 <body>
@@ -145,6 +164,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const gb=b=>!b?'—':b>=1e9?(b/1e9).toFixed(b>=1e10?0:1)+' GB':(b/1e6).toFixed(0)+' MB';
 const rate=b=>b?(b>=1e9?(b/1e9).toFixed(1)+' GB/s':(b/1e6).toFixed(0)+' MB/s'):'';
 const P={wf:'<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h2a2 2 0 012 2v6a2 2 0 002 2"/>',
+ pack:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
  model:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
  node:'<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 01-10 0zM12 16v5"/>',
  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
@@ -152,7 +172,8 @@ const P={wf:'<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14
  warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
 
-let S=null,view=(location.hash||'#workflows').slice(1),open=new Set(),dockHidden=false,timer;
+const VIEWS=['packs','models','nodes','settings'],pickView=h=>VIEWS.includes(h)?h:'packs';
+let S=null,view=pickView(location.hash.slice(1)),open=new Set(),dockHidden=false,timer;
 const toast=(t,bad)=>{const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2600)};
 
 async function api(path,body){
@@ -167,29 +188,36 @@ async function refresh(){
   const busy=S.jobs.some(j=>j.status==='running'||j.status==='queued');
   clearTimeout(timer);timer=setTimeout(refresh,busy?700:4000);
 }
-function activeJob(name){return S.jobs.find(j=>j.kind==='workflow'&&j.title===name&&(j.status==='running'||j.status==='queued'))}
+function activeJob(name){return S.jobs.find(j=>j.kind==='pack'&&j.title===name&&(j.status==='running'||j.status==='queued'))}
 
 /* ---- views ---- */
 function navHtml(){
-  const items=[['workflows','wf','Workflows',S.catalog.length],['models','model','Custom models',S.models.length],['nodes','node','Custom nodes',S.nodes.length],['settings','key','Settings','']];
+  const items=[['packs','pack','Model packs',S.packs.length],['models','model','Custom models',S.models.length],['nodes','node','Custom nodes',S.nodes.length],['settings','key','Settings','']];
   return items.map(([id,i,t,c])=>`<a href="#${id}" class="${view===id?'on':''}">${ic(i)}${t}<span class="ct">${c}</span></a>`).join('');
 }
-function vWorkflows(){
-  return `<div class="kicker">Lestat Toolkit</div><h1>Install a workflow<em>.</em></h1>
-   <p class="lead">One click downloads every model and custom node the workflow needs, into the right ComfyUI folders. The workflow then shows up in ComfyUI under Workflows, ready to open.</p>
+function vPacks(){
+  const byId=Object.fromEntries(S.packs.map(p=>[p.id,p]));
+  const pk=(id,opt)=>{const p=byId[id];if(!p)return'';return `<button class="pk ${p.installed?'ok':''} ${opt?'opt':''}" data-goto="${esc(id)}">${p.installed?ic('check'):''}${esc(p.name)}${opt?'<i>optional</i>':''}</button>`};
+  return `<div class="kicker">Lestat Toolkit</div><h1>Install a model pack<em>.</em></h1>
+   <p class="lead">Each pack is one model family with everything it needs: text encoder, VAE, LoRAs and custom nodes, each in the right ComfyUI folder. Files that two packs share download only once. The workflows come from the Lestat Toolkit, and the table at the bottom shows which packs each one needs.</p>
    ${S.catalogNote?`<div class="warnline">${ic('warn')}<div>${esc(S.catalogNote)}</div></div>`:''}
-   <div class="grid">${S.catalog.map((w,i)=>{
+   <div class="grid">${S.packs.map((w,i)=>{
      const j=activeJob(w.name),pct=j&&j.total?Math.min(100,j.done/j.total*100):0,cur=j&&j.steps.find(s=>s.state==='running'||s.state==='checking');
-     const chip=j?`<span class="chip run">${j.status==='queued'?'Queued':'Installing'}</span>`:w.installed?`<span class="chip ok">Installed</span>`:`<span class="chip">${esc(w.tag||'Ready')}</span>`;
-     return `<div class="wf ${j?'running':''}">
+     const chip=j?`<span class="chip run">${j.status==='queued'?'Queued':'Installing'}</span>`:w.installed?`<span class="chip ok">Installed</span>`:w.partial?`<span class="chip part">Partly installed</span>`:`<span class="chip">${esc(w.tag||'Ready')}</span>`;
+     const need=!j&&w.civitai&&!S.tokens.civitai?`<div class="need">${ic('warn')}<div>Some LoRAs in this pack come from Civitai. Add your Civitai token in <a href="#settings">Settings</a> first.</div></div>`:'';
+     return `<div class="wf ${j?'running':''}" id="pack-${esc(w.id)}">
       <div class="top"><span class="num">${String(i+1).padStart(2,'0')}</span>${chip}</div>
-      <h3>${esc(w.name)}</h3><p>${esc(w.description)}</p>
-      <div class="meta"><span><b>${gb(w.size)}</b> total</span><span><b>${w.files.length}</b> models</span><span><b>${w.nodes.length}</b> nodes</span></div>
-      ${open.has(w.id)?`<div class="files"><div class="h">Models</div>${w.files.map(f=>`<div><span>${esc(f.folder)}/${esc(f.name)}</span><span class="${f.present?'y':''}">${f.present?'✓':gb(f.size)}</span></div>`).join('')}
-        ${w.nodes.length?`<div class="h">Custom nodes</div>${w.nodes.map(n=>`<div><span>${esc(n.name)}</span><span class="${n.present?'y':''}">${n.present?'✓':esc(n.ref)}</span></div>`).join('')}`:''}</div>`:''}
+      <h3>${esc(w.name)}</h3><div class="var">${esc(w.variant||'')}</div><p>${esc(w.description)}</p>
+      ${w.used_by&&w.used_by.length?`<div class="used"><b>Used by</b>${w.used_by.map(u=>`<span class="tagw">${esc(u)}</span>`).join('')}</div>`:''}
+      <div class="meta"><span><b>${gb(w.size)}</b> total</span>${w.partial?`<span><b>${gb(w.left)}</b> left</span>`:''}<span><b>${w.files.length}</b> files</span><span><b>${w.nodes.length}</b> nodes</span>${w.gpu?`<span><b>${w.gpu} GB</b> GPU</span>`:''}</div>
+      ${need}
+      ${open.has(w.id)?`<div class="files"><div class="h">Model files</div>${w.files.map(f=>`<div><span>${esc(f.folder)}/${esc(f.name)}</span><span class="${f.present?'y':''}">${f.present?'✓':gb(f.size)}</span></div>`).join('')}
+        ${w.nodes.length?`<div class="h">Custom nodes</div>${w.nodes.map(n=>`<div><span>${esc(n.name)}</span><span class="${n.present?'y':''}">${n.present?'✓':''}</span></div>`).join('')}`:''}</div>`:''}
       ${j?`<div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><div class="pl"><span class="now">${esc(cur?(cur.state==='checking'?'Checking '+cur.name:cur.name):'Waiting…')}</span><span>${Math.floor(pct)}% · ${gb(j.done)} / ${gb(j.total)} ${rate(j.speed)?'· '+rate(j.speed):''}</span></div></div>`
-        :`<div class="act">${w.installed?`<span class="btn done">${ic('check')}Installed</span>`:`<button class="btn" data-install="${esc(w.id)}">${ic('dl')}Install</button>`}<button class="link" data-files="${esc(w.id)}">${open.has(w.id)?'Hide files':'Show files'}</button></div>`}
-     </div>`}).join('')}</div>`;
+        :`<div class="act">${w.installed?`<span class="btn done">${ic('check')}Installed</span>`:`<button class="btn" data-install="${esc(w.id)}">${ic('dl')}${w.partial?'Install the rest':'Install'}</button>`}<button class="link" data-files="${esc(w.id)}">${open.has(w.id)?'Hide files':'Show files'}</button></div>`}
+     </div>`}).join('')}</div>
+   ${S.workflows.length?`<div class="panel"><h2>Which packs each workflow needs <span>Optional packs only power the Enhancer step</span></h2>
+    <div class="map">${S.workflows.map(w=>`<div class="maprow"><span>${esc(w.name)}</span><span class="packs">${w.needs.map(id=>pk(id)).join('')}${(w.optional||[]).map(id=>pk(id,1)).join('')}</span></div>`).join('')}</div></div>`:''}`;
 }
 function vModels(){
   return `<div class="kicker">Your files</div><h1>Custom models<em>.</em></h1>
@@ -217,11 +245,8 @@ function vSettings(){
    <div class="panel"><form id="fs">
     <label class="field"><span>Hugging Face token ${S.tokens.hf?'<span class="set">'+ic('check')+'saved</span>':''}</span><input id="thf" type="password" placeholder="${S.tokens.hf?'•••••••• (leave empty to keep)':'hf_…'}" autocomplete="off"></label>
     <label class="field"><span>Civitai token ${S.tokens.civitai?'<span class="set">'+ic('check')+'saved</span>':''}</span><input id="tcv" type="password" placeholder="${S.tokens.civitai?'•••••••• (leave empty to keep)':'Your Civitai API key'}" autocomplete="off"></label>
-    <label class="field"><span>Lestat Toolkit username ${S.tokens.lestat_user?'<span class="set">'+ic('check')+'saved</span>':''}</span><input id="tlu" type="text" placeholder="${S.tokens.lestat_user?'(leave empty to keep)':'The username from your Lestat email'}" autocomplete="off"></label>
-    <label class="field"><span>Lestat Toolkit key ${S.tokens.lestat_key?'<span class="set">'+ic('check')+'saved</span>':''}</span><input id="tlk" type="password" placeholder="${S.tokens.lestat_key?'•••••••• (leave empty to keep)':'The key from your Lestat email'}" autocomplete="off"></label>
     <button class="btn">Save</button></form></div>
-   <p class="lead" style="margin-top:22px">The Toolkit username and key download the Lestat workflows. They are the same ones you use to sign in to the Toolkit.</p>
-   <form method="post" action="/logout"><button class="btn ghost">Sign out</button></form>`;
+   <form method="post" action="/logout" style="margin-top:22px"><button class="btn ghost">Sign out</button></form>`;
 }
 function jobsHtml(){
   return S.jobs.slice(0,12).map(j=>{
@@ -239,7 +264,7 @@ function render(){
   $('#demo').innerHTML=S.demo?`<div class="demo">Demo mode · downloads are simulated, nothing is written to disk</div>`:'';
   const keep=document.activeElement&&document.activeElement.id,vals={};
   document.querySelectorAll('#page input').forEach(i=>vals[i.id]=i.value);
-  $('#page').innerHTML=view==='models'?vModels():view==='nodes'?vNodes():view==='settings'?vSettings():vWorkflows();
+  $('#page').innerHTML=view==='models'?vModels():view==='nodes'?vNodes():view==='settings'?vSettings():vPacks();
   Object.entries(vals).forEach(([k,v])=>{const i=document.getElementById(k);if(i)i.value=v});
   if(keep){const k=document.getElementById(keep);if(k)k.focus()}
   const dock=$('#dock'),has=S.jobs.length>0;
@@ -251,7 +276,8 @@ function render(){
 
 /* ---- events ---- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-install],[data-files],[data-cancel],#rs,#clear');if(!t)return;
+  const t=e.target.closest('[data-install],[data-files],[data-cancel],[data-goto],#rs,#clear');if(!t)return;
+  if(t.dataset.goto){const c=document.getElementById('pack-'+t.dataset.goto);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1400)}return}
   try{
     if(t.dataset.install){await api('/api/install',{id:t.dataset.install});dockHidden=false;toast('Added to the queue')}
     else if(t.dataset.files){open.has(t.dataset.files)?open.delete(t.dataset.files):open.add(t.dataset.files)}
@@ -267,11 +293,11 @@ document.addEventListener('submit',async e=>{
   try{
     if(e.target.id==='fm'){await api('/api/model',{url:$('#murl').value,folder:$('#mfolder').value});$('#murl').value='';dockHidden=false;toast('Download started')}
     if(e.target.id==='fn'){await api('/api/node',{repo:$('#nrepo').value});$('#nrepo').value='';dockHidden=false;toast('Installing node pack')}
-    if(e.target.id==='fs'){const b={};if($('#thf').value)b.hf=$('#thf').value;if($('#tcv').value)b.civitai=$('#tcv').value;if($('#tlu').value)b.lestat_user=$('#tlu').value;if($('#tlk').value)b.lestat_key=$('#tlk').value;await api('/api/settings',b);$('#thf').value=$('#tcv').value=$('#tlu').value=$('#tlk').value='';toast('Saved')}
+    if(e.target.id==='fs'){const b={};if($('#thf').value)b.hf=$('#thf').value;if($('#tcv').value)b.civitai=$('#tcv').value;await api('/api/settings',b);$('#thf').value=$('#tcv').value='';toast('Saved')}
   }catch(err){toast(err.message,true)}
   refresh();
 });
-addEventListener('hashchange',()=>{view=location.hash.slice(1)||'workflows';render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{view=pickView(location.hash.slice(1));render();scrollTo(0,0)});
 /* ComfyUI link: on RunPod the proxy host carries the port, so swap 3000 for 8188 */
 const h=location.host;$('#comfy').href=h.includes('-3000.proxy.runpod.net')?location.protocol+'//'+h.replace('-3000.','-8188.'):location.protocol+'//'+location.hostname+':8188';
 refresh();

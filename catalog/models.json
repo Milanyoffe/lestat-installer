@@ -1,0 +1,496 @@
+{
+  "version": "0.5.0",
+  "note": "Test catalog. Civitai LoRA licenses and the segformer mask model license are not verified yet; check them before any paid release.",
+  "packs": [
+    {
+      "id": "krea2",
+      "name": "Krea 2",
+      "tag": "Images",
+      "variant": "Raw bf16 + realism LoRAs",
+      "gpu": 48,
+      "description": "Krea 2 Raw with the Turbo distill LoRA and the Lenovo, Realistic Snapshot and Krea2-realism LoRAs. Photoreal portraits for AI models and influencers, and testing your character LoRA.",
+      "min_comfyui": "0.46.0",
+      "files": [
+        {
+          "name": "krea2_raw_bf16.safetensors",
+          "folder": "diffusion_models",
+          "size": 26283332608,
+          "sha256": "f99bb0ff8e362b77342bc4994e0c50906fe7ef7074864b181b7d48d2fa6d03d7",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_raw_bf16.safetensors",
+          "license": "Krea 2 Community License"
+        },
+        {
+          "name": "qwen3vl_4b_bf16.safetensors",
+          "folder": "text_encoders",
+          "size": 8875719384,
+          "sha256": "36f3ff447ef59201722e8f9ce6020c9819fdcfba6aa2608c4e09b1c0ce114e34",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
+          "license": "Krea 2 Community License"
+        },
+        {
+          "name": "qwen_image_vae.safetensors",
+          "folder": "vae",
+          "size": 253806246,
+          "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors",
+          "license": "Krea 2 Community License"
+        },
+        {
+          "name": "(Krea 2) 8-Step Turbo Distill Rank 256 V2026.1.safetensors",
+          "folder": "loras",
+          "size": 1872209738,
+          "sha256": "ca178303453e1152d0e08a36240509b4711c3ccb7596915a20e910c973dd42ae",
+          "url": "https://civitai.com/api/download/models/3089600?fileId=2969169",
+          "license": "unverified (Civitai)"
+        },
+        {
+          "name": "lenovo_krea2.safetensors",
+          "folder": "loras",
+          "size": 114324736,
+          "sha256": "6967840059e54d0ca6771ae00acdc5979266f761175a8c9380f23f1a3723e9a2",
+          "url": "https://civitai.com/api/download/models/3075606",
+          "license": "unverified (Civitai)"
+        },
+        {
+          "name": "RealisticSnapshotKrea2V2.safetensors",
+          "folder": "loras",
+          "size": 1562410304,
+          "sha256": "bc064297da569e9f25fe362d8210b291093fad5fa4f59ea982fa4f7c4151e2bc",
+          "url": "https://civitai.com/api/download/models/3371723",
+          "license": "unverified (Civitai)",
+          "needs": "civitai"
+        },
+        {
+          "name": "Krea2-realism-V2.safetensors",
+          "folder": "loras",
+          "size": 1562410344,
+          "sha256": "fb0048ce3340adc2842ccfcc1a9a61a9773b6628b01ae5a2e139ca9c679e715d",
+          "url": "https://civitai.com/api/download/models/3090634",
+          "license": "unverified (Civitai)",
+          "needs": "civitai"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "rgthree-comfy",
+          "repo": "https://github.com/rgthree/rgthree-comfy",
+          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
+        },
+        {
+          "name": "ComfyUI-KJNodes",
+          "repo": "https://github.com/kijai/ComfyUI-KJNodes",
+          "ref": "main"
+        },
+        {
+          "name": "ComfyUI_LC123_nodes",
+          "repo": "https://github.com/lonecatone23/ComfyUI_LC123_nodes",
+          "ref": "04041dbeb32cb1f3b8c269882da1d419d1242c61"
+        },
+        {
+          "name": "ComfyUI_LC_MaskMaker_nodes",
+          "repo": "https://github.com/lonecatone23/ComfyUI_LC_MaskMaker_nodes",
+          "ref": "d5868e871a48ae60651299051af7c25206e77847"
+        }
+      ],
+      "used_by": [
+        "Image Generator",
+        "LoRA Tester"
+      ]
+    },
+    {
+      "id": "qwen21",
+      "name": "Qwen Image 2.1",
+      "tag": "Images",
+      "variant": "REDQW21 Unlocked v2 + Qwen3-VL 8B",
+      "gpu": 48,
+      "description": "Qwen Image 2.1 (REDQW21 Unlocked v2, FP8) with Qwen3-VL 8B, the realism LoRAs and the BFS head-swap LoRA. Edits with reference pictures, character datasets and carousels. Qwen Image 2.1 is under a non-commercial research license.",
+      "min_comfyui": "0.42.1",
+      "files": [
+        {
+          "name": "REDQW21-UNLOCKED-v2-FP8-ComfyMCP-builtwithqwen.safetensors",
+          "folder": "diffusion_models",
+          "size": 7116801326,
+          "sha256": "0efb5aeb2b372025042e320c2e35c66ec6681ef54ad5de88a652ab19cc63ad92",
+          "url": "https://civitai.com/api/download/models/3370753?fileId=3258921",
+          "license": "Qwen Research License (non-commercial) + Civitai terms of the RedCraft author"
+        },
+        {
+          "name": "qwen3vl_8b_bf16.safetensors",
+          "folder": "text_encoders",
+          "size": 17534334616,
+          "sha256": "68bdc82bc1b66851162ae656225e7e2068166b603db19bd5d5a3b90eb12669a9",
+          "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors",
+          "license": "Apache-2.0 (Qwen3-VL)"
+        },
+        {
+          "name": "qwen_image_2.1_vae_bf16.safetensors",
+          "folder": "vae",
+          "size": 675509688,
+          "sha256": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9",
+          "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors",
+          "license": "Qwen Research License (non-commercial)"
+        },
+        {
+          "name": "qwen21_nsfw_lora_v2.safetensors",
+          "folder": "loras",
+          "size": 79744352,
+          "sha256": "83aba822ad8ee10a1e836828f5088259d93bce7b5f3419b46dbc0258c2be46a9",
+          "url": "https://civitai.com/api/download/models/3357315?fileId=3244894",
+          "license": "Civitai: commercial use allowed by the author"
+        },
+        {
+          "name": "lenovo_qwen21.safetensors",
+          "folder": "loras",
+          "size": 79743896,
+          "sha256": "7f1e95c3ec1e9c7cea197f7b6f80f601af8e6b479f6ead78ab16df542f447c0e",
+          "url": "https://civitai.com/api/download/models/3349565",
+          "license": "Civitai: commercial use allowed by the author"
+        },
+        {
+          "name": "bfs_head_v1.1_qwen_2.1.safetensors",
+          "folder": "loras",
+          "size": 260096144,
+          "sha256": "d1d748d5601077f3b6d05766f6823510e901970d916afa404a97e85dc92fa88e",
+          "url": "https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/resolve/main/bfs_head_v1.1_qwen_2.1.safetensors",
+          "license": "MIT"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "rgthree-comfy",
+          "repo": "https://github.com/rgthree/rgthree-comfy",
+          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
+        },
+        {
+          "name": "ComfyUI-SeedVR2_VideoUpscaler",
+          "repo": "https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler",
+          "ref": "690cc39379c1481159ddd451368dbf2295930fc6"
+        }
+      ],
+      "used_by": [
+        "Dataset Generator",
+        "Qwen 2.1 Generator + Editor",
+        "Carousel Generator",
+        "Motion Control"
+      ]
+    },
+    {
+      "id": "krea2-turbo",
+      "name": "Krea 2 Turbo",
+      "tag": "Finishing",
+      "variant": "FP8 realism pass",
+      "gpu": 24,
+      "description": "Krea 2 Turbo in FP8 with the Krea 2 Real VAE. A light realism pass on top of Qwen 2.1 images, so skin and light look like a photo.",
+      "min_comfyui": "0.42.1",
+      "files": [
+        {
+          "name": "krea2_turbo_fp8_scaled.safetensors",
+          "folder": "diffusion_models",
+          "size": 13141730784,
+          "sha256": "eb4dd8c612cfd10f64f25b057e6e6bbcb5737c94a7372177e456dbf7579502f1",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+          "license": "Krea 2 Community License"
+        },
+        {
+          "name": "qwen3vl_4b_fp8_scaled.safetensors",
+          "folder": "text_encoders",
+          "size": 5242467968,
+          "sha256": "54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+          "license": "Krea 2 Community License"
+        },
+        {
+          "name": "krea2RealVae_v10.safetensors",
+          "folder": "vae",
+          "size": 507591212,
+          "sha256": "0dbbe0baeca04c2b98d2f3809c6f595608939809c88b695ba971368f17c874b8",
+          "url": "https://civitai.com/api/download/models/3068442",
+          "license": "Civitai: commercial use allowed by the author"
+        }
+      ],
+      "nodes": [],
+      "used_by": [
+        "Dataset Generator",
+        "Qwen 2.1 Generator + Editor",
+        "Carousel Generator"
+      ]
+    },
+    {
+      "id": "seedvr2",
+      "name": "SeedVR2",
+      "tag": "Finishing",
+      "variant": "7B upscaler",
+      "gpu": 24,
+      "description": "SeedVR2 7B, the upscaler that takes an image to 4K and adds real detail instead of blur.",
+      "min_comfyui": "0.42.1",
+      "files": [
+        {
+          "name": "seedvr2_ema_7b_fp16.safetensors",
+          "folder": "SEEDVR2",
+          "size": 16479334424,
+          "sha256": "7b8241aa957606ab6cfb66edabc96d43234f9819c5392b44d2492d9f0b0bbe4a",
+          "url": "https://huggingface.co/numz/SeedVR2_comfyUI/resolve/main/seedvr2_ema_7b_fp16.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "ema_vae_fp16.safetensors",
+          "folder": "SEEDVR2",
+          "size": 501324814,
+          "sha256": "20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1",
+          "url": "https://huggingface.co/numz/SeedVR2_comfyUI/resolve/main/ema_vae_fp16.safetensors",
+          "license": "Apache-2.0"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "ComfyUI-SeedVR2_VideoUpscaler",
+          "repo": "https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler",
+          "ref": "690cc39379c1481159ddd451368dbf2295930fc6"
+        }
+      ],
+      "used_by": [
+        "Dataset Generator",
+        "Qwen 2.1 Generator + Editor",
+        "Carousel Generator"
+      ]
+    },
+    {
+      "id": "minimax-h3",
+      "name": "MiniMax H3",
+      "tag": "Video",
+      "variant": "10Eros Max 8-step Turbo",
+      "gpu": 48,
+      "description": "MiniMax H3 reference-to-video (10Eros Max, 8-step Turbo) with Qwen3-VL 32B, the audio VAE, the latent upscaler and 4 realism and motion LoRAs. Video with voice and sound from one picture. Needs an Nvidia RTX GPU with 48 GB. AI-generated fictional adults only.",
+      "min_comfyui": "0.45.0",
+      "files": [
+        {
+          "name": "10Eros_Max_h3_8stepTURBO_beta7.safetensors",
+          "folder": "diffusion_models",
+          "size": 21055726440,
+          "sha256": "c3400d3d95600cc8afae65366a4c5c9ce861125f2425e860b77f9319593812a0",
+          "url": "https://civitai.com/api/download/models/3429412?fileId=3346133",
+          "license": "MiniMax H3 Community License + Civitai: see the author's terms"
+        },
+        {
+          "name": "minimax-h3-facial-realism-closeup-cp2000.safetensors",
+          "folder": "loras",
+          "size": 74570624,
+          "sha256": "df2e588dee147f58d6344910ec758c50d2696761afe2294a0887235336a3d83a",
+          "url": "https://huggingface.co/prithivMLmods/MiniMax-H3-Facial-Realism-CloseUp/resolve/main/minimax-h3-facial-realism-closeup-cp2000.safetensors",
+          "license": "other (see the Hugging Face page)"
+        },
+        {
+          "name": "PlagueKind-tiddies-realismslider.safetensors",
+          "folder": "loras",
+          "size": 77580824,
+          "sha256": "e5c8c275af58663a664ad2922cc10a248bff70b941043375d2c82d9cc55b7030",
+          "url": "https://civitai.com/api/download/models/3229050?fileId=3111384",
+          "license": "Civitai: no selling allowed by the author"
+        },
+        {
+          "name": "H3_VBVR_Pro-V2.safetensors",
+          "folder": "loras",
+          "size": 1240538680,
+          "sha256": "cb3e9f2e395f63e0325213c0b802f26e6d4b6b1caf3f714a969b9aa56242bccb",
+          "url": "https://civitai.com/api/download/models/3449495?fileId=3349187",
+          "license": "Civitai: commercial use allowed by the author"
+        },
+        {
+          "name": "h3_Better_NSFW_Motion_V1.safetensors",
+          "folder": "loras",
+          "size": 298261888,
+          "sha256": "15615bf5aef77b974dba6cd109c547fb8a9a5d36a68fd38b3bd3578e59d3545a",
+          "url": "https://civitai.com/api/download/models/3257589?fileId=3140780",
+          "license": "Civitai: commercial use allowed by the author"
+        },
+        {
+          "name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+          "folder": "text_encoders",
+          "size": 27141342152,
+          "sha256": "bc2ced0fbea64757fa9acddccfc0b3f4819d1dcf1da6c124d690d368be283923",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+          "license": "MiniMax H3 Community License"
+        },
+        {
+          "name": "minimax_h3_video_vae_fp16.safetensors",
+          "folder": "vae",
+          "size": 5207808496,
+          "sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+          "license": "MiniMax H3 Community License"
+        },
+        {
+          "name": "minimax_h3_audio_vae_fp32.safetensors",
+          "folder": "vae",
+          "size": 605254808,
+          "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+          "license": "MiniMax H3 Community License"
+        },
+        {
+          "name": "minimax_h3_latent_upscaler_3d_fp16.safetensors",
+          "folder": "latent_upscale_models",
+          "size": 690592672,
+          "sha256": "043e5a48e161610ef6c3ea974645220354d06fa618abca15f76d084812eb55c2",
+          "url": "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors",
+          "license": "Apache-2.0"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "rgthree-comfy",
+          "repo": "https://github.com/rgthree/rgthree-comfy",
+          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
+        },
+        {
+          "name": "ComfyUI-KJNodes",
+          "repo": "https://github.com/kijai/ComfyUI-KJNodes",
+          "ref": "main"
+        },
+        {
+          "name": "ComfyUI_Nvidia_VFX_Nodes",
+          "repo": "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes",
+          "ref": "892515e3eb9a4920a131a502a047e47adca9eb0d"
+        },
+        {
+          "name": "ComfyUI-Lokken-VideoTools",
+          "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
+          "ref": "4d7550543483b00bf281d0bf3ba36d7daeb5ffe9"
+        }
+      ],
+      "used_by": [
+        "Video Generator"
+      ]
+    },
+    {
+      "id": "viggle",
+      "name": "Viggle Remake",
+      "tag": "Video",
+      "variant": "Swap, int8 on MiniMax H3",
+      "gpu": 48,
+      "description": "Viggle Remake swap (int8) on MiniMax H3: re-renders an AI video with another AI character, same motion, camera and sound. Shares Qwen3-VL 32B and both VAEs with the MiniMax H3 pack, so they download once. AI-generated fictional adults only. Never a real person's video or photo.",
+      "min_comfyui": "0.42.1",
+      "files": [
+        {
+          "name": "viggle_remake_swap_pruned_int8_convrot.safetensors",
+          "folder": "diffusion_models",
+          "size": 20970379616,
+          "sha256": "7ba8cf79f8f09944f743f99b69d85300a70a4bc9493156cb1fff3a68a9716a47",
+          "url": "https://huggingface.co/Viggle/Viggle-Remake/resolve/main/int8/viggle_remake_swap_pruned_int8_convrot.safetensors",
+          "license": "MiniMax H3 Community License"
+        },
+        {
+          "name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+          "folder": "text_encoders",
+          "size": 27141342152,
+          "sha256": "bc2ced0fbea64757fa9acddccfc0b3f4819d1dcf1da6c124d690d368be283923",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+          "license": "MiniMax H3 Community License"
+        },
+        {
+          "name": "minimax_h3_video_vae_fp16.safetensors",
+          "folder": "vae",
+          "size": 5207808496,
+          "sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+          "license": "MiniMax H3 Community License"
+        },
+        {
+          "name": "minimax_h3_audio_vae_fp32.safetensors",
+          "folder": "vae",
+          "size": 605254808,
+          "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+          "license": "MiniMax H3 Community License"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "ComfyUI-VideoHelperSuite",
+          "repo": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite",
+          "ref": "main"
+        },
+        {
+          "name": "ComfyUI-Viggle-Remake",
+          "repo": "https://huggingface.co/Viggle/Viggle-Remake/tree/main/comfyui/ComfyUI-Viggle-Remake",
+          "files": [
+            {
+              "name": "__init__.py",
+              "url": "https://huggingface.co/Viggle/Viggle-Remake/resolve/main/comfyui/ComfyUI-Viggle-Remake/__init__.py",
+              "sha256": "4c0f96b0f0006df5a559d09d44b8d521a32d7992383223310b5ba2a3f88e3e42"
+            },
+            {
+              "name": "nodes.py",
+              "url": "https://huggingface.co/Viggle/Viggle-Remake/resolve/main/comfyui/ComfyUI-Viggle-Remake/nodes.py",
+              "sha256": "13de28936065112503bc30abefefb356bfb3d51709a51ce28993e8b42001645c"
+            }
+          ]
+        }
+      ],
+      "used_by": [
+        "Motion Control"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Image Generator",
+      "needs": [
+        "krea2"
+      ],
+      "optional": []
+    },
+    {
+      "name": "LoRA Tester",
+      "needs": [
+        "krea2"
+      ],
+      "optional": []
+    },
+    {
+      "name": "Dataset Generator",
+      "needs": [
+        "qwen21"
+      ],
+      "optional": [
+        "seedvr2",
+        "krea2-turbo"
+      ]
+    },
+    {
+      "name": "Qwen 2.1 Generator + Editor",
+      "needs": [
+        "qwen21"
+      ],
+      "optional": [
+        "seedvr2",
+        "krea2-turbo"
+      ]
+    },
+    {
+      "name": "Carousel Generator",
+      "needs": [
+        "qwen21"
+      ],
+      "optional": [
+        "seedvr2",
+        "krea2-turbo"
+      ]
+    },
+    {
+      "name": "Video Generator",
+      "needs": [
+        "minimax-h3"
+      ],
+      "optional": []
+    },
+    {
+      "name": "Motion Control",
+      "needs": [
+        "qwen21",
+        "viggle"
+      ],
+      "optional": []
+    }
+  ]
+}

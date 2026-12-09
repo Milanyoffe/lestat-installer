@@ -2,13 +2,14 @@
 """Lestat Model Installer.
 
 A small web app that runs next to ComfyUI inside the RunPod template.
-It installs the models and custom nodes each Lestat workflow needs.
+It installs model packs: each pack is one model family (Krea 2, Qwen Image 2.1, MiniMax H3...) with
+its encoders, VAEs, LoRAs and the custom nodes its workflows use. The workflow files themselves come
+from the Lestat Toolkit, whose lessons say which packs each workflow needs.
 
 Standard library only, so it runs on any Python 3.10+ without pip.
 Run with --demo to simulate everything (no network, no disk writes).
 """
 import argparse
-import base64
 import hashlib
 import hmac
 import secrets
@@ -27,15 +28,15 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
-CATALOG = Path(os.environ.get("LESTAT_CATALOG", HERE.parent / "catalog" / "workflows.json"))
+CATALOG = Path(os.environ.get("LESTAT_CATALOG", HERE.parent / "catalog" / "models.json"))
+if not CATALOG.exists():                # an older bootstrap.sh still points at catalog/workflows.json
+    CATALOG = CATALOG.with_name("models.json")
 COMFY = Path(os.environ.get("COMFYUI_DIR", "/workspace/runpod-slim/ComfyUI"))
 MODELS = COMFY / "models"
 NODES = COMFY / "custom_nodes"
-WORKFLOWS_SRC = Path(os.environ.get("LESTAT_WORKFLOWS", HERE.parent / "workflows"))
-WORKFLOWS_DST = COMFY / "user" / "default" / "workflows"
 SETTINGS = Path(os.environ.get("LESTAT_SETTINGS", "/workspace/.lestat/settings.json"))
 COMFY_PY = os.environ.get("COMFY_PYTHON", sys.executable)
 RESTART_CMD = os.environ.get("COMFY_RESTART_CMD", "")
@@ -52,11 +53,7 @@ wake = threading.Event()
 jobs = []                      # newest last
 demo_models = []               # demo mode: fake "downloaded" files
 demo_nodes = set()
-tokens = {"hf": os.environ.get("HF_TOKEN", ""), "civitai": os.environ.get("CIVITAI_TOKEN", ""),
-          "lestat_user": os.environ.get("LESTAT_USER", ""), "lestat_key": os.environ.get("LESTAT_KEY", "")}
-# Workflow files are not in the public repo: buyers download them from the Lestat Toolkit API
-# with their own Toolkit username + key (the same login as the Toolkit panel).
-LESTAT_API = os.environ.get("LESTAT_API", "https://toolkit.onlestat.com").rstrip("/")
+tokens = {"hf": os.environ.get("HF_TOKEN", ""), "civitai": os.environ.get("CIVITAI_TOKEN", "")}
 
 
 class UserError(Exception):
@@ -114,12 +111,17 @@ def node_present(n):
 
 def catalog_view():
     out = []
-    for w in catalog()["workflows"]:
-        files = [{**f, "present": file_present(f)} for f in w["files"]]
-        nodes = [{**n, "present": node_present(n)} for n in w.get("nodes", [])]
-        out.append({**w, "files": files, "nodes": nodes,
-                    "size": sum(f.get("size", 0) for f in w["files"]),
-                    "installed": all(f["present"] for f in files) and all(n["present"] for n in nodes)})
+    for p in catalog()["packs"]:
+        files = [{**f, "present": file_present(f)} for f in p["files"]]
+        nodes = [{**n, "present": node_present(n)} for n in p.get("nodes", [])]
+        installed = all(f["present"] for f in files) and all(n["present"] for n in nodes)
+        out.append({**p, "files": files, "nodes": nodes,
+                    "size": sum(f.get("size", 0) for f in files),
+                    "left": sum(f.get("size", 0) for f in files if not f["present"]),
+                    "civitai": any(f.get("needs") == "civitai" and not f["present"] for f in files),
+                    # "Partly installed" means model files are already here (from an earlier try, or shared
+                    # with another pack). A shared node pack alone does not count.
+                    "installed": installed, "partial": not installed and any(f["present"] for f in files)})
     return out
 
 
@@ -176,8 +178,6 @@ def worker():
                 step["state"] = "running"
                 if step["type"] == "file":
                     download(job, step)
-                elif step["type"] == "workflow":
-                    install_workflow(step)
                 else:
                     install_node(job, step)
                 step["state"] = "done"
@@ -379,48 +379,6 @@ def install_node(job, step):
     job["restart"] = True
 
 
-def install_workflow(step):
-    """Copy the workflow JSON into ComfyUI's workflow browser."""
-    name = step["file"]
-    if not SAFE_NAME.match(name) or not name.endswith(".json"):
-        raise UserError("Bad workflow file name.")
-    if DEMO:
-        time.sleep(0.3)
-        return
-    src = WORKFLOWS_SRC / name
-    if src.is_file():                       # developer copy (private repo checkout)
-        data = src.read_bytes()
-    else:
-        data = fetch_workflow(name)
-    WORKFLOWS_DST.mkdir(parents=True, exist_ok=True)
-    (WORKFLOWS_DST / name).write_bytes(data)
-
-
-def fetch_workflow(name):
-    """Download a workflow from the Toolkit API with the buyer's own username + key."""
-    user, key = tokens["lestat_user"], tokens["lestat_key"]
-    if not user or not key:
-        raise UserError("Add your Lestat Toolkit username and key in Settings first.")
-    if not LESTAT_API.startswith("https://"):
-        raise UserError("The Toolkit address must use https.")
-    cred = base64.b64encode(f"{user}:{key}".encode()).decode()
-    req = urllib.request.Request(f"{LESTAT_API}/api/workflows/{urllib.parse.quote(name)}",
-                                 headers={"Authorization": "Basic " + cred, "User-Agent": "lestat-installer/" + VERSION})
-    try:
-        data = urllib.request.urlopen(req, timeout=60).read(5 << 20)
-    except urllib.error.HTTPError as e:
-        if e.code in (401, 403):
-            raise UserError("Your Lestat Toolkit username or key is wrong, or the licence has ended.")
-        raise UserError(f"The Toolkit answered {e.code} for {name}.")
-    except (urllib.error.URLError, TimeoutError):
-        raise UserError("Could not reach the Lestat Toolkit. Try again in a minute.")
-    try:
-        json.loads(data)
-    except ValueError:
-        raise UserError(f"{name} did not arrive as a valid workflow file.")
-    return data
-
-
 def run(cmd, what):
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     if p.returncode != 0:
@@ -431,26 +389,31 @@ def run(cmd, what):
 # ---------------------------------------------------------------- actions
 
 def act_install(body):
-    w = next((w for w in catalog()["workflows"] if w["id"] == body.get("id")), None)
+    w = next((p for p in catalog()["packs"] if p["id"] == body.get("id")), None)
     if not w:
-        raise UserError("Unknown workflow.")
+        raise UserError("Unknown model pack.")
     with lock:
-        if any(j["title"] == w["name"] and j["status"] in ("queued", "running") for j in jobs):
-            raise UserError("This workflow is already in the queue.")
+        if any(j["kind"] == "pack" and j["title"] == w["name"] and j["status"] in ("queued", "running") for j in jobs):
+            raise UserError("This model pack is already in the queue.")
     if not DEMO:
         # Refuse up front instead of failing halfway through an 80 GB download on a full disk.
-        need = sum(f.get("size") or 0 for f in w["files"] if not file_present(f))
+        # Packs share files (MiniMax H3 and Viggle Remake share 33 GB): count every missing file once,
+        # across this install and everything already in the queue.
+        missing = {(f["folder"], f["name"]): f.get("size") or 0 for f in w["files"] if not file_present(f)}
         with lock:
-            need += sum(max(0, j["total"] - j["done"]) for j in jobs if j["status"] in ("queued", "running"))
+            for j in jobs:
+                if j["status"] in ("queued", "running"):
+                    for s in j["steps"]:
+                        if s.get("type") == "file" and s.get("name") and not file_present(s):
+                            missing[(s["folder"], s["name"])] = s.get("size") or 0
+        need = sum(missing.values())
         free = shutil.disk_usage(MODELS if MODELS.exists() else COMFY).free
         if need + 2e9 > free:
             raise UserError(f"Not enough disk space: this needs {need / 1e9:.0f} GB more, "
                             f"{free / 1e9:.0f} GB is free. Make the pod's volume bigger, then try again.")
     steps = [{"type": "node", **n} for n in w.get("nodes", [])] + \
             [{"type": "file", **f} for f in w["files"]]
-    if w.get("workflow"):
-        steps.append({"type": "workflow", "file": w["workflow"], "name": w["workflow"], "size": 0})
-    return public(new_job("workflow", w["name"], steps))
+    return public(new_job("pack", w["name"], steps))
 
 
 def act_model(body):
@@ -506,10 +469,11 @@ ACTIONS = {"/api/install": act_install, "/api/model": act_model, "/api/node": ac
 def state():
     with lock:
         js = [public(j) for j in reversed(jobs)]
-    return {"version": VERSION, "demo": DEMO, "catalog": catalog_view(), "jobs": js,
+    cat = catalog()
+    return {"version": VERSION, "demo": DEMO, "packs": catalog_view(), "workflows": cat.get("workflows", []), "jobs": js,
             "models": models_on_disk(), "nodes": nodes_on_disk(), "folders": FOLDERS,
             "tokens": {k: bool(v) for k, v in tokens.items()},
-            "catalogNote": catalog().get("note", "")}
+            "catalogNote": cat.get("note", "")}
 
 
 # ---------------------------------------------------------------- http

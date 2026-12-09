@@ -16,7 +16,7 @@
 # Nothing here is fatal.
 
 set -u
-# The public repo has the installer only. Workflows come from the Toolkit API with the buyer's own key.
+# The public repo has the installer only: it installs model packs. Workflows come from the Lestat Toolkit.
 REPO_URL="${LESTAT_REPO:-https://github.com/Milanyoffe/lestat-installer.git}"
 BRANCH="${LESTAT_BRANCH:-main}"
 BASE="${LESTAT_BASE:-/workspace/.lestat}"
@@ -124,7 +124,7 @@ start_installer() {
   PY="$(find_python)"
 
   export COMFYUI_DIR="$COMFY" COMFY_PYTHON="$PY" PIP_BREAK_SYSTEM_PACKAGES=1
-  export LESTAT_CATALOG="$SRC/catalog/workflows.json" LESTAT_WORKFLOWS="$SRC/workflows"
+  export LESTAT_CATALOG="$SRC/catalog/models.json"
   log "installer on port $PORT (python: $PY)"
   pkill -f "$SRC/launcher/app.py" 2>/dev/null
   nohup setsid "$PY" "$SRC/launcher/app.py" --port "$PORT" >>"$LOG" 2>&1 </dev/null &
