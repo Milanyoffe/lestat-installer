@@ -564,12 +564,14 @@ border-radius:16px;background:#15121f}img{height:26px;margin-bottom:18px}h1{font
 p{color:#9a94ad;margin:0 0 18px;font-size:13.5px}input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;
 border:1px solid #2a2540;background:#0d0b14;color:#fff;font-size:15px}button{width:100%;margin-top:14px;padding:11px;
 border:0;border-radius:10px;background:#6f43d6;color:#fff;font-size:15px;cursor:pointer}.e{color:#ff8a8a;font-size:13px;margin-top:10px}
+.he{direction:rtl;text-align:right}
+code{display:block;direction:ltr;text-align:left;margin-top:6px;font:12.5px ui-monospace,Consolas,monospace;color:#c9bff0}
 </style></head><body><form method="post" action="/login"><img src="logo.svg" alt="lestat"><h1>Sign in</h1>
-<p>Use this pod's ComfyUI password, the one you set as COMFYUI_PASSWORD.</p>
+<p class="he" dir="rtl">הסיסמה של ComfyUI בפוד הזה, מתוך המשתנה:<code>COMFYUI_PASSWORD</code></p>
 <input type="password" name="password" autocomplete="current-password" autofocus required>
 <button>Open the installer</button>{msg}</form></body></html>"""
-LOGIN_MSG = {"1": "Wrong password.", "2": "Too many tries. Wait 15 minutes, then try again.",
-             "3": "No password is set on this pod. Add COMFYUI_PASSWORD to the pod's environment and restart it."}
+LOGIN_MSG = {"1": "סיסמה שגויה.", "2": "יותר מדי ניסיונות. ‏מחכים 15 דקות ומנסים שוב.",
+             "3": "לא הוגדרה סיסמה בפוד. ‏מוסיפים את המשתנה הזה לפוד, ומפעילים אותו מחדש:<code>COMFYUI_PASSWORD</code>"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -632,7 +634,7 @@ class Handler(BaseHTTPRequestHandler):
             e = urllib.parse.parse_qs(q.query).get("e", [""])[0]
             if not ui_password():
                 e = "3"
-            msg = f'<div class="e">{LOGIN_MSG[e]}</div>' if e in LOGIN_MSG else ""
+            msg = f'<div class="e he" dir="rtl">{LOGIN_MSG[e]}</div>' if e in LOGIN_MSG else ""
             return self.send(200, LOGIN_PAGE.replace("{msg}", msg), "text/html; charset=utf-8")
         if path not in OPEN_PATHS and not self.authed():
             if path.startswith("/api/"):

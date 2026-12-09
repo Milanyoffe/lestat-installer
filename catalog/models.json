@@ -1,6 +1,6 @@
 {
   "version": "0.5.0",
-  "note": "Test catalog. Civitai LoRA licenses and the segformer mask model license are not verified yet; check them before any paid release.",
+  "note": "קטלוג בבדיקה. ‏הרישיונות של ה-LoRAs מ-Civitai ושל מודל המסכה עוד לא נבדקו, ובודקים אותם לפני מכירה.",
   "packs": [
     {
       "id": "krea2",
@@ -8,7 +8,7 @@
       "tag": "Images",
       "variant": "Raw bf16 + realism LoRAs",
       "gpu": 48,
-      "description": "Krea 2 Raw with the Turbo distill LoRA and the Lenovo, Realistic Snapshot and Krea2-realism LoRAs. Photoreal portraits for AI models and influencers, and testing your character LoRA.",
+      "description": "מודל התמונה הראשי: תמונות ריאליסטיות של הדמויות, ובדיקה של LoRA לדמות.",
       "min_comfyui": "0.46.0",
       "files": [
         {
@@ -103,7 +103,7 @@
       "tag": "Images",
       "variant": "REDQW21 Unlocked v2 + Qwen3-VL 8B",
       "gpu": 48,
-      "description": "Qwen Image 2.1 (REDQW21 Unlocked v2, FP8) with Qwen3-VL 8B, the realism LoRAs and the BFS head-swap LoRA. Edits with reference pictures, character datasets and carousels. Qwen Image 2.1 is under a non-commercial research license.",
+      "description": "עורך עם תמונות רפרנס, ששומר על אותה דמות. ‏משמש לדאטה סט, לקרוסלות ולהחלפת דמות. ‏רישיון מחקר, לא לשימוש מסחרי.",
       "min_comfyui": "0.42.1",
       "files": [
         {
@@ -180,7 +180,7 @@
       "tag": "Finishing",
       "variant": "FP8 realism pass",
       "gpu": 24,
-      "description": "Krea 2 Turbo in FP8 with the Krea 2 Real VAE. A light realism pass on top of Qwen 2.1 images, so skin and light look like a photo.",
+      "description": "מעבר ריאליזם קל על תמונות של Qwen, כדי שהעור והאור ייראו כמו בתמונה אמיתית. ‏לא חובה.",
       "min_comfyui": "0.42.1",
       "files": [
         {
@@ -221,7 +221,7 @@
       "tag": "Finishing",
       "variant": "7B upscaler",
       "gpu": 24,
-      "description": "SeedVR2 7B, the upscaler that takes an image to 4K and adds real detail instead of blur.",
+      "description": "הגדלה עד 4K עם פרטים אמיתיים, בלי טשטוש. ‏לא חובה.",
       "min_comfyui": "0.42.1",
       "files": [
         {
@@ -260,7 +260,7 @@
       "tag": "Video",
       "variant": "10Eros Max 8-step Turbo",
       "gpu": 48,
-      "description": "MiniMax H3 reference-to-video (10Eros Max, 8-step Turbo) with Qwen3-VL 32B, the audio VAE, the latent upscaler and 4 realism and motion LoRAs. Video with voice and sound from one picture. Needs an Nvidia RTX GPU with 48 GB. AI-generated fictional adults only.",
+      "description": "וידאו עם קול וסאונד מתמונה אחת של הדמות. ‏צריך כרטיס Nvidia RTX עם 48GB. ‏דמויות AI בדויות ובגירות בלבד.",
       "min_comfyui": "0.45.0",
       "files": [
         {
@@ -368,7 +368,7 @@
       "tag": "Video",
       "variant": "Swap, int8 on MiniMax H3",
       "gpu": 48,
-      "description": "Viggle Remake swap (int8) on MiniMax H3: re-renders an AI video with another AI character, same motion, camera and sound. Shares Qwen3-VL 32B and both VAEs with the MiniMax H3 pack, so they download once. AI-generated fictional adults only. Never a real person's video or photo.",
+      "description": "מחליף דמות AI אחת באחרת בסרטון AI קיים, עם אותה תנועה, מצלמה וסאונד. ‏חולק 33GB עם MiniMax H3, ולכן הם יורדים פעם אחת. ‏אסור להשתמש בסרטון או בתמונה של אדם אמיתי.",
       "min_comfyui": "0.42.1",
       "files": [
         {

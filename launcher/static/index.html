@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Heebo:wght@400;500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#09090B;--s1:#0F0F13;--s2:#15151A;--s3:#1B1B21;--line:#1E1E25;--line2:#2A2A33;--ink:#EDEDF0;--dim:#8B8B97;--faint:#55555F;
     --accent:#7C4DEB;--accent2:#A08AF0;--acc:124,77,235;--ok:#34D399;--err:#F0788A;--ease:cubic-bezier(.2,.7,.1,1)}
@@ -105,6 +105,11 @@
   input,select{height:42px;padding:0 13px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);font:400 13.5px Inter;box-shadow:inset 0 0 0 1px var(--line2);outline:none;transition:box-shadow .25s;min-width:0}
   input:focus,select:focus{box-shadow:inset 0 0 0 1px var(--accent),0 0 0 4px rgba(var(--acc),.15)}
   .hint{margin-top:10px;font-size:12.5px;color:var(--faint)}
+  /* Hebrew text: right to left, Heebo (Inter has no Hebrew letters). English words inside read correctly. */
+  .he{direction:rtl;text-align:right;font-family:Heebo,Inter,sans-serif}
+  .lead.he{font-size:15px}
+  .wf p.he{font-size:14px;line-height:1.65}
+  .warnline.he,.need.he{text-align:right}
   .rows{display:flex;flex-direction:column}
   .rowi{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
   .rowi:last-child{border:0}
@@ -199,15 +204,14 @@ function vPacks(){
   const byId=Object.fromEntries(S.packs.map(p=>[p.id,p]));
   const pk=(id,opt)=>{const p=byId[id];if(!p)return'';return `<button class="pk ${p.installed?'ok':''} ${opt?'opt':''}" data-goto="${esc(id)}">${p.installed?ic('check'):''}${esc(p.name)}${opt?'<i>optional</i>':''}</button>`};
   return `<div class="kicker">Lestat Toolkit</div><h1>Install a model pack<em>.</em></h1>
-   <p class="lead">Each pack is one model family with everything it needs: text encoder, VAE, LoRAs and custom nodes, each in the right ComfyUI folder. Files that two packs share download only once. The workflows come from the Lestat Toolkit, and the table at the bottom shows which packs each one needs.</p>
-   ${S.catalogNote?`<div class="warnline">${ic('warn')}<div>${esc(S.catalogNote)}</div></div>`:''}
+   ${S.catalogNote?`<div class="warnline he" dir="rtl">${ic('warn')}<div>${esc(S.catalogNote)}</div></div>`:''}
    <div class="grid">${S.packs.map((w,i)=>{
      const j=activeJob(w.name),pct=j&&j.total?Math.min(100,j.done/j.total*100):0,cur=j&&j.steps.find(s=>s.state==='running'||s.state==='checking');
      const chip=j?`<span class="chip run">${j.status==='queued'?'Queued':'Installing'}</span>`:w.installed?`<span class="chip ok">Installed</span>`:w.partial?`<span class="chip part">Partly installed</span>`:`<span class="chip">${esc(w.tag||'Ready')}</span>`;
-     const need=!j&&w.civitai&&!S.tokens.civitai?`<div class="need">${ic('warn')}<div>Some LoRAs in this pack come from Civitai. Add your Civitai token in <a href="#settings">Settings</a> first.</div></div>`:'';
+     const need=!j&&w.civitai&&!S.tokens.civitai?`<div class="need he" dir="rtl">${ic('warn')}<div>חלק מה-LoRAs בחבילה מגיעים מ-Civitai. ‏לפני ההתקנה מוסיפים מפתח Civitai במסך <a href="#settings">Settings</a>.</div></div>`:'';
      return `<div class="wf ${j?'running':''}" id="pack-${esc(w.id)}">
       <div class="top"><span class="num">${String(i+1).padStart(2,'0')}</span>${chip}</div>
-      <h3>${esc(w.name)}</h3><div class="var">${esc(w.variant||'')}</div><p>${esc(w.description)}</p>
+      <h3>${esc(w.name)}</h3><div class="var">${esc(w.variant||'')}</div><p class="he" dir="rtl">${esc(w.description)}</p>
       ${w.used_by&&w.used_by.length?`<div class="used"><b>Used by</b>${w.used_by.map(u=>`<span class="tagw">${esc(u)}</span>`).join('')}</div>`:''}
       <div class="meta"><span><b>${gb(w.size)}</b> total</span>${w.partial?`<span><b>${gb(w.left)}</b> left</span>`:''}<span><b>${w.files.length}</b> files</span><span><b>${w.nodes.length}</b> nodes</span>${w.gpu?`<span><b>${w.gpu} GB</b> GPU</span>`:''}</div>
       ${need}
@@ -216,32 +220,32 @@ function vPacks(){
       ${j?`<div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><div class="pl"><span class="now">${esc(cur?(cur.state==='checking'?'Checking '+cur.name:cur.name):'Waiting…')}</span><span>${Math.floor(pct)}% · ${gb(j.done)} / ${gb(j.total)} ${rate(j.speed)?'· '+rate(j.speed):''}</span></div></div>`
         :`<div class="act">${w.installed?`<span class="btn done">${ic('check')}Installed</span>`:`<button class="btn" data-install="${esc(w.id)}">${ic('dl')}${w.partial?'Install the rest':'Install'}</button>`}<button class="link" data-files="${esc(w.id)}">${open.has(w.id)?'Hide files':'Show files'}</button></div>`}
      </div>`}).join('')}</div>
-   ${S.workflows.length?`<div class="panel"><h2>Which packs each workflow needs <span>Optional packs only power the Enhancer step</span></h2>
+   ${S.workflows.length?`<div class="panel"><h2>Which packs each workflow needs <span class="he" dir="rtl">חבילה שמסומנת optional נדרשת רק לשלב ה-Enhancer</span></h2>
     <div class="map">${S.workflows.map(w=>`<div class="maprow"><span>${esc(w.name)}</span><span class="packs">${w.needs.map(id=>pk(id)).join('')}${(w.optional||[]).map(id=>pk(id,1)).join('')}</span></div>`).join('')}</div></div>`:''}`;
 }
 function vModels(){
   return `<div class="kicker">Your files</div><h1>Custom models<em>.</em></h1>
-   <p class="lead">Paste a direct download link, like your character LoRA, and choose the folder it goes to.</p>
+   <p class="lead he" dir="rtl">מדביקים קישור הורדה ישיר, למשל ל-LoRA של הדמות, ובוחרים לאיזו תיקייה הוא נכנס.</p>
    <div class="panel"><h2>Download a model</h2>
     <form class="form" id="fm"><input id="murl" placeholder="https://huggingface.co/…/resolve/main/model.safetensors" autocomplete="off">
      <select id="mfolder">${S.folders.map(f=>`<option ${f==='loras'?'selected':''}>${esc(f)}</option>`).join('')}</select>
      <button class="btn">${ic('dl')}Download</button></form>
-    <div class="hint">Links from Hugging Face or Civitai that need an account use the tokens in Settings.</div></div>
+    <div class="hint he" dir="rtl">קישור מ-Hugging Face או מ-Civitai שדורש חשבון משתמש במפתחות שבמסך Settings.</div></div>
    <div class="panel"><h2>On this pod <span>${S.models.length} files</span></h2>
     <div class="rows">${S.models.length?S.models.map(m=>`<div class="rowi"><span class="f">${esc(m.folder)}</span><span class="n">${esc(m.name)}</span><span class="s">${gb(m.size)}</span></div>`).join(''):'<div class="empty">Nothing downloaded yet.</div>'}</div></div>`;
 }
 function vNodes(){
   return `<div class="kicker">Extensions</div><h1>Custom nodes<em>.</em></h1>
-   <p class="lead">Paste a GitHub repository link. It is installed into ComfyUI with its Python requirements. Restart ComfyUI after.</p>
+   <p class="lead he" dir="rtl">מדביקים קישור למאגר ב-GitHub. ‏התוסף מותקן ב-ComfyUI עם כל הדרישות שלו, ואחר כך מפעילים מחדש את ComfyUI.</p>
    <div class="panel"><h2>Install a node pack</h2>
     <form class="form two" id="fn"><input id="nrepo" placeholder="https://github.com/owner/repo" autocomplete="off"><button class="btn">${ic('dl')}Install</button></form>
-    <div class="hint">Only install nodes you trust. A node pack runs code on this pod.</div></div>
+    <div class="warnline he" dir="rtl">${ic('warn')}<div>מתקינים רק תוספים שסומכים עליהם. ‏תוסף מריץ קוד על הפוד.</div></div></div>
    <div class="panel"><h2>Installed <span>${S.nodes.length} packs</span></h2>
     <div class="rows">${S.nodes.length?S.nodes.map(n=>`<div class="rowi"><span class="f">node</span><span class="n">${esc(n)}</span></div>`).join(''):'<div class="empty">No custom nodes yet.</div>'}</div></div>`;
 }
 function vSettings(){
   return `<div class="kicker">Access</div><h1>Settings<em>.</em></h1>
-   <p class="lead">Some models need you to accept their terms on Hugging Face, or to sign in on Civitai. Add your own tokens here. They stay on this pod.</p>
+   <p class="lead he" dir="rtl">יש מודלים שדורשים אישור תנאים ב-Hugging Face או חשבון ב-Civitai. ‏המפתחות שלכם נשמרים רק בפוד הזה.</p>
    <div class="panel"><form id="fs">
     <label class="field"><span>Hugging Face token ${S.tokens.hf?'<span class="set">'+ic('check')+'saved</span>':''}</span><input id="thf" type="password" placeholder="${S.tokens.hf?'•••••••• (leave empty to keep)':'hf_…'}" autocomplete="off"></label>
     <label class="field"><span>Civitai token ${S.tokens.civitai?'<span class="set">'+ic('check')+'saved</span>':''}</span><input id="tcv" type="password" placeholder="${S.tokens.civitai?'•••••••• (leave empty to keep)':'Your Civitai API key'}" autocomplete="off"></label>
