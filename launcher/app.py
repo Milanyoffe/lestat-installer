@@ -499,8 +499,14 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 
 OPEN_PATHS = {"/login", "/favicon.svg", "/logo.svg", "/api/health"}
 
 
+MIN_PASSWORD = 12   # the RunPod image's own rule for COMFYUI_PASSWORD: this page is on a public URL too
+
+
 def ui_password():
-    return os.environ.get("LESTAT_PASSWORD") or os.environ.get("COMFYUI_PASSWORD") or ("demo" if DEMO else "")
+    pw = os.environ.get("LESTAT_PASSWORD") or os.environ.get("COMFYUI_PASSWORD") or ""
+    if DEMO:
+        return pw or "demo"
+    return pw if len(pw) >= MIN_PASSWORD else ""
 
 
 def session_key():
@@ -571,7 +577,7 @@ code{display:block;direction:ltr;text-align:left;margin-top:6px;font:12.5px ui-m
 <input type="password" name="password" autocomplete="current-password" autofocus required>
 <button>Open the installer</button>{msg}</form></body></html>"""
 LOGIN_MSG = {"1": "סיסמה שגויה.", "2": "יותר מדי ניסיונות. ‏מחכים 15 דקות ומנסים שוב.",
-             "3": "לא הוגדרה סיסמה בפוד. ‏מוסיפים את המשתנה הזה לפוד, ומפעילים אותו מחדש:<code>COMFYUI_PASSWORD</code>"}
+             "3": "לא הוגדרה בפוד סיסמה של 12 תווים לפחות. ‏מגדירים אותה במשתנה הזה, ומפעילים את הפוד מחדש:<code>COMFYUI_PASSWORD</code>"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -692,7 +698,7 @@ def main():
     DEMO = a.demo or os.environ.get("LESTAT_DEMO") == "1"
     load_settings()
     if not ui_password():
-        print("WARNING: no COMFYUI_PASSWORD or LESTAT_PASSWORD is set, so nobody can sign in.", flush=True)
+        print(f"WARNING: no COMFYUI_PASSWORD or LESTAT_PASSWORD of {MIN_PASSWORD}+ characters is set, so nobody can sign in.", flush=True)
     threading.Thread(target=worker, daemon=True).start()
     print(f"Lestat installer {VERSION} on port {a.port}{' (demo)' if DEMO else ''}", flush=True)
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
