@@ -177,7 +177,7 @@ const P={wf:'<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
 
 const VIEWS=['packs','models','nodes','settings'],pickView=h=>VIEWS.includes(h)?h:'packs';
-let S=null,view=pickView(location.hash.slice(1)),open=new Set(),dockHidden=false,timer;
+let S=null,view=pickView(location.hash.slice(1)),open=new Set(),dockHidden=false,timer,lastR='';
 const toast=(t,bad)=>{const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2600)};
 
 async function api(path,body){
@@ -269,11 +269,18 @@ function render(){
   $('#page').innerHTML=view==='models'?vModels():view==='nodes'?vNodes():view==='settings'?vSettings():vPacks();
   Object.entries(vals).forEach(([k,v])=>{const i=document.getElementById(k);if(i)i.value=v});
   if(keep){const k=document.getElementById(keep);if(k)k.focus()}
-  const dock=$('#dock'),has=S.jobs.length>0;
+  const R=S.restart||'';
+  if(R!==lastR&&(R==='restarting'||R==='ready'||R==='failed'))dockHidden=false;
+  lastR=R;
+  const dock=$('#dock'),has=S.jobs.length>0||!!R;
   dock.classList.toggle('hide',!has||dockHidden);
   $('#jobs').innerHTML=jobsHtml();
-  const needR=S.jobs.some(j=>j.restart&&j.status==='done');
-  $('#restart').innerHTML=needR?`<div class="restart">New nodes were installed.<button class="btn ghost" id="rs">Restart ComfyUI</button></div>`:'';
+  const RM={waiting:['New nodes are installed. ComfyUI restarts by itself to load them as soon as it is idle.','Restart now'],
+    restarting:['ComfyUI is restarting to load the new nodes. About a minute.',''],
+    ready:['ComfyUI restarted with the new nodes. Refresh the ComfyUI tab (F5).',''],
+    manual:['New nodes were installed. Restart ComfyUI to load them.','Restart ComfyUI'],
+    failed:['ComfyUI did not come back after the restart. Try again, or restart the pod.','Try again']}[R];
+  $('#restart').innerHTML=RM?`<div class="restart">${RM[0]}${RM[1]?`<button class="btn ghost" id="rs">${RM[1]}</button>`:''}</div>`:'';
 }
 
 /* ---- events ---- */

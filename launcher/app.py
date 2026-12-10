@@ -28,7 +28,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
 CATALOG = Path(os.environ.get("LESTAT_CATALOG", HERE.parent / "catalog" / "models.json"))
@@ -40,6 +40,7 @@ NODES = COMFY / "custom_nodes"
 SETTINGS = Path(os.environ.get("LESTAT_SETTINGS", "/workspace/.lestat/settings.json"))
 COMFY_PY = os.environ.get("COMFY_PYTHON", sys.executable)
 RESTART_CMD = os.environ.get("COMFY_RESTART_CMD", "")
+COMFY_URL = os.environ.get("COMFY_INTERNAL_URL", "http://127.0.0.1:18188")   # ComfyUI itself, behind the image's proxy
 
 FOLDERS = ["checkpoints", "diffusion_models", "loras", "vae", "text_encoders", "clip_vision",
            "controlnet", "upscale_models", "embeddings", "sams", "ultralytics/bbox", "SEEDVR2", "latent_upscale_models"]
@@ -54,6 +55,9 @@ jobs = []                      # newest last
 demo_models = []               # demo mode: fake "downloaded" files
 demo_nodes = set()
 tokens = {"hf": os.environ.get("HF_TOKEN", ""), "civitai": os.environ.get("CIVITAI_TOKEN", "")}
+# ComfyUI loads custom nodes only when it starts. After a node install the installer restarts it by itself,
+# once ComfyUI is idle. status: "" | waiting | restarting | ready | manual | failed
+restart = {"status": "", "at": 0.0, "installed": 0.0}
 
 
 class UserError(Exception):
@@ -347,6 +351,7 @@ def install_node(job, step):
         time.sleep(0.8)
         demo_nodes.add(step["name"])
         job["restart"] = True
+        nodes_changed()
         return
     dest = NODES / step["name"]
     if step.get("files"):
@@ -366,6 +371,7 @@ def install_node(job, step):
         for name, data in got.items():
             (dest / name).write_bytes(data)
         job["restart"] = True
+        nodes_changed()
         return
     run(["git", "clone", "--depth", "1" if step.get("ref", "main") in ("main", "master") else "50",
          step["repo"], str(dest)], "git clone")
@@ -377,6 +383,74 @@ def install_node(job, step):
     if req.exists():
         run([COMFY_PY, "-m", "pip", "install", "--no-cache-dir", "-r", str(req)], "pip install")
     job["restart"] = True
+    nodes_changed()
+
+
+# ---------------------------------------------------------------- ComfyUI restart after node installs
+
+def nodes_changed():
+    restart.update(status="waiting" if (RESTART_CMD or DEMO) else "manual", installed=time.time())
+
+
+def node_steps_pending():
+    with lock:
+        return any(j["status"] in ("queued", "running") and
+                   any(st["type"] != "file" and st.get("state") != "done" for st in j["steps"]) for j in jobs)
+
+
+def comfy_get(path):
+    """(HTTP status, JSON) from ComfyUI, or (0, None) when it does not answer."""
+    if DEMO:
+        return 200, {"queue_running": [], "queue_pending": []}
+    try:
+        with urllib.request.urlopen(COMFY_URL + path, timeout=3) as r:
+            return r.status, json.loads(r.read() or b"null")
+    except Exception:
+        return 0, None
+
+
+def comfy_started():
+    """When the running ComfyUI started (epoch seconds), or 0 if unknown."""
+    if DEMO:
+        return 0
+    try:
+        pids = subprocess.run(["pgrep", "-f", "main.py.*--port 18188"], capture_output=True, text=True,
+                              timeout=5).stdout.split()
+        ages = [int(subprocess.run(["ps", "-o", "etimes=", "-p", pid], capture_output=True, text=True,
+                                   timeout=5).stdout.strip() or 0) for pid in pids]
+        return time.time() - min(ages) if ages else 0
+    except Exception:
+        return 0
+
+
+def do_restart():
+    restart.update(status="restarting", at=time.time())
+    if not DEMO:
+        subprocess.Popen(RESTART_CMD, shell=True)
+
+
+def restarter():
+    while True:
+        time.sleep(5)
+        st = restart["status"]
+        try:
+            if st == "waiting" and not node_steps_pending():
+                code, q = comfy_get("/queue")
+                if code != 200 or not isinstance(q, dict):
+                    continue                                   # not up yet: it will load the nodes when it starts
+                if comfy_started() > restart["installed"]:
+                    restart["status"] = ""                     # started after the install: nodes already loaded
+                elif not q.get("queue_running") and not q.get("queue_pending"):
+                    do_restart()                               # idle: never cut a running generation
+            elif st == "restarting":
+                if time.time() - restart["at"] > 8 and comfy_get("/system_stats")[0] == 200:
+                    restart.update(status="ready", at=time.time())
+                elif time.time() - restart["at"] > 900:
+                    restart["status"] = "failed"
+            elif st == "ready" and time.time() - restart["at"] > 900:
+                restart["status"] = ""
+        except Exception as e:  # keep the thread alive whatever happens
+            print(f"restarter: {type(e).__name__}: {e}", flush=True)
 
 
 def run(cmd, what):
@@ -454,11 +528,9 @@ def act_settings(body):
 
 
 def act_restart(_):
-    if DEMO:
-        return {"message": "Demo: ComfyUI would restart now."}
-    if not RESTART_CMD:
+    if not RESTART_CMD and not DEMO:
         return {"message": "Restart the pod, or ComfyUI from its own menu, to load the new nodes."}
-    subprocess.Popen(RESTART_CMD, shell=True)
+    do_restart()
     return {"message": "ComfyUI is restarting. It takes about a minute."}
 
 
@@ -473,6 +545,7 @@ def state():
     return {"version": VERSION, "demo": DEMO, "packs": catalog_view(), "workflows": cat.get("workflows", []), "jobs": js,
             "models": models_on_disk(), "nodes": nodes_on_disk(), "folders": FOLDERS,
             "tokens": {k: bool(v) for k, v in tokens.items()},
+            "restart": restart["status"],
             "catalogNote": cat.get("note", "")}
 
 
@@ -700,6 +773,7 @@ def main():
     if not ui_password():
         print(f"WARNING: no COMFYUI_PASSWORD or LESTAT_PASSWORD of {MIN_PASSWORD}+ characters is set, so nobody can sign in.", flush=True)
     threading.Thread(target=worker, daemon=True).start()
+    threading.Thread(target=restarter, daemon=True).start()
     print(f"Lestat installer {VERSION} on port {a.port}{' (demo)' if DEMO else ''}", flush=True)
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
 
