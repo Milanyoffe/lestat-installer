@@ -22,13 +22,14 @@ import sys
 import threading
 import time
 import uuid
+import zipfile
 import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
 CATALOG = Path(os.environ.get("LESTAT_CATALOG", HERE.parent / "catalog" / "models.json"))
@@ -37,6 +38,7 @@ if not CATALOG.exists():                # an older bootstrap.sh still points at 
 COMFY = Path(os.environ.get("COMFYUI_DIR", "/workspace/runpod-slim/ComfyUI"))
 MODELS = COMFY / "models"
 NODES = COMFY / "custom_nodes"
+OUTPUT = COMFY / "output"
 SETTINGS = Path(os.environ.get("LESTAT_SETTINGS", "/workspace/.lestat/settings.json"))
 COMFY_PY = os.environ.get("COMFY_PYTHON", sys.executable)
 RESTART_CMD = os.environ.get("COMFY_RESTART_CMD", "")
@@ -538,6 +540,36 @@ ACTIONS = {"/api/install": act_install, "/api/model": act_model, "/api/node": ac
            "/api/cancel": act_cancel, "/api/settings": act_settings, "/api/restart": act_restart}
 
 
+# ---------------------------------------------------------------- outputs
+# Everything ComfyUI saved, by folder, so a whole folder (a dataset, a day of images) downloads as one
+# ZIP instead of one image at a time. Pods are deleted after work, so this is the way out.
+
+DEMO_OUTPUTS = [("Lestat/Dataset", 24, 71.3), ("Lestat/Image", 12, 40.2), ("Lestat/Image_detail", 12, 35.8),
+                ("Lestat/Image_raw", 12, 18.1)]
+
+
+def output_folders():
+    if DEMO:
+        return [{"path": p, "files": n, "mb": mb} for p, n, mb in DEMO_OUTPUTS]
+    if not OUTPUT.is_dir():
+        return []
+    dirs = {}
+    for f in OUTPUT.rglob("*"):
+        if f.is_file() and not f.name.startswith("."):
+            rel = "" if f.parent == OUTPUT else f.parent.relative_to(OUTPUT).as_posix()
+            c = dirs.setdefault(rel, [0, 0])
+            c[0] += 1
+            c[1] += f.stat().st_size
+    return [{"path": k, "files": v[0], "mb": round(v[1] / 1e6, 1)} for k, v in sorted(dirs.items())]
+
+
+def output_dir(rel):
+    """The asked folder inside ComfyUI's output folder, or None. '' means the whole output folder."""
+    root = OUTPUT.resolve()
+    target = (root / rel).resolve() if rel else root
+    return target if target.is_relative_to(root) and target.is_dir() else None
+
+
 def state():
     with lock:
         js = [public(j) for j in reversed(jobs)]
@@ -545,7 +577,7 @@ def state():
     return {"version": VERSION, "demo": DEMO, "packs": catalog_view(), "workflows": cat.get("workflows", []), "jobs": js,
             "models": models_on_disk(), "nodes": nodes_on_disk(), "folders": FOLDERS,
             "tokens": {k: bool(v) for k, v in tokens.items()},
-            "restart": restart["status"],
+            "restart": restart["status"], "outputs": output_folders(),
             "catalogNote": cat.get("note", "")}
 
 
@@ -721,10 +753,38 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect("/login")
         if path == "/api/state":
             return self.send(200, state())
+        if path == "/api/download":
+            return self.download(urllib.parse.parse_qs(q.query).get("dir", [""])[0])
         f = (STATIC / ("index.html" if path in ("/", "") else path.lstrip("/"))).resolve()
         if f.is_relative_to(STATIC) and f.is_file() and f.suffix in TYPES:
             return self.send(200, f.read_bytes(), TYPES[f.suffix])
         self.send(404, {"error": "Not found"})
+
+    def download(self, rel):
+        """Streams one output folder as a ZIP. Images are already compressed, so files are stored as is."""
+        name = "lestat_" + (re.sub(r"[^A-Za-z0-9]+", "_", rel).strip("_") or "all") + ".zip"
+        if DEMO:
+            target = None
+        else:
+            target = output_dir(rel)
+            if target is None:
+                return self.send(404, {"error": "No such folder."})
+        self.send_response(200)
+        for k, v in (("Content-Type", "application/zip"), ("Content-Disposition", f'attachment; filename="{name}"'),
+                     ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("Connection", "close")):
+            self.send_header(k, v)
+        self.end_headers()
+        self.close_connection = True      # no Content-Length: the body ends when the connection closes
+        try:
+            with zipfile.ZipFile(self.wfile, "w", zipfile.ZIP_STORED) as z:
+                if target is None:
+                    z.writestr("demo.txt", "Demo mode: on a pod this ZIP holds every file in the folder.\n")
+                    return
+                for f in sorted(target.rglob("*")):
+                    if f.is_file() and not f.name.startswith("."):
+                        z.write(f, f.relative_to(target).as_posix())
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def do_POST(self):
         path = urllib.parse.urlparse(self.path).path

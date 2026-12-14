@@ -176,7 +176,7 @@ const P={wf:'<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14
  warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
 
-const VIEWS=['packs','models','nodes','settings'],pickView=h=>VIEWS.includes(h)?h:'packs';
+const VIEWS=['packs','outputs','models','nodes','settings'],pickView=h=>VIEWS.includes(h)?h:'packs';
 let S=null,view=pickView(location.hash.slice(1)),open=new Set(),dockHidden=false,timer,lastR='';
 const toast=(t,bad)=>{const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2600)};
 
@@ -196,7 +196,7 @@ function activeJob(name){return S.jobs.find(j=>j.kind==='pack'&&j.title===name&&
 
 /* ---- views ---- */
 function navHtml(){
-  const items=[['packs','pack','Model packs',S.packs.length],['models','model','Custom models',S.models.length],['nodes','node','Custom nodes',S.nodes.length],['settings','key','Settings','']];
+  const items=[['packs','pack','Model packs',S.packs.length],['outputs','dl','Your images',(S.outputs||[]).length],['models','model','Custom models',S.models.length],['nodes','node','Custom nodes',S.nodes.length],['settings','key','Settings','']];
   return items.map(([id,i,t,c])=>`<a href="#${id}" class="${view===id?'on':''}">${ic(i)}${t}<span class="ct">${c}</span></a>`).join('');
 }
 function vPacks(){
@@ -220,6 +220,14 @@ function vPacks(){
      </div>`}).join('')}</div>
    ${S.workflows.length?`<div class="panel"><h2>Which packs each workflow needs <span class="he" dir="rtl">חבילה שמסומנת optional נדרשת רק לשלב ה-Enhancer</span></h2>
     <div class="map">${S.workflows.map(w=>`<div class="maprow"><span>${esc(w.name)}</span><span class="packs">${w.needs.map(id=>pk(id)).join('')}${(w.optional||[]).map(id=>pk(id,1)).join('')}</span></div>`).join('')}</div></div>`:''}`;
+}
+function vOutputs(){
+  const O=S.outputs||[],dl=d=>'/api/download?dir='+encodeURIComponent(d),tot=O.reduce((a,o)=>a+o.files,0);
+  const row=(p,n,size,cls)=>`<div class="rowi"><span class="n">${esc(p)}</span><span class="s">${n} files · ${size}</span><a class="btn ${cls}" href="${dl(p==='Everything'?'':p)}" download>${ic('dl')}ZIP</a></div>`;
+  return `<div class="kicker">Your files</div><h1>Your images<em>.</em></h1>
+   <p class="lead he" dir="rtl">‏כל תיקייה יורדת כקובץ ZIP אחד. ‏מורידים לפני שמוחקים את הפוד, כי מה שנשאר בפוד נמחק איתו.</p>
+   <div class="panel"><h2>Saved by ComfyUI <span>${tot} files</span></h2>
+    <div class="rows">${O.length?O.map(o=>row(o.path||'output',o.files,o.mb+' MB','ghost')).join('')+row('Everything',tot,'all folders',''):'<div class="empty">No images yet. Everything ComfyUI saves shows up here.</div>'}</div></div>`;
 }
 function vModels(){
   return `<div class="kicker">Your files</div><h1>Custom models<em>.</em></h1>
@@ -266,7 +274,7 @@ function render(){
   $('#demo').innerHTML=S.demo?`<div class="demo">Demo mode · downloads are simulated, nothing is written to disk</div>`:'';
   const keep=document.activeElement&&document.activeElement.id,vals={};
   document.querySelectorAll('#page input').forEach(i=>vals[i.id]=i.value);
-  $('#page').innerHTML=view==='models'?vModels():view==='nodes'?vNodes():view==='settings'?vSettings():vPacks();
+  $('#page').innerHTML=view==='outputs'?vOutputs():view==='models'?vModels():view==='nodes'?vNodes():view==='settings'?vSettings():vPacks();
   Object.entries(vals).forEach(([k,v])=>{const i=document.getElementById(k);if(i)i.value=v});
   if(keep){const k=document.getElementById(keep);if(k)k.focus()}
   const R=S.restart||'';
