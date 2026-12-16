@@ -355,7 +355,7 @@
         {
           "name": "ComfyUI-Lokken-VideoTools",
           "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
-          "ref": "4d7550543483b00bf281d0bf3ba36d7daeb5ffe9"
+          "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
         }
       ],
       "used_by": [

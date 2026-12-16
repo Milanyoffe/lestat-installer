@@ -29,7 +29,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
 CATALOG = Path(os.environ.get("LESTAT_CATALOG", HERE.parent / "catalog" / "models.json"))
@@ -112,7 +112,16 @@ def file_present(f):
 
 
 def node_present(n):
-    return n["name"] in demo_nodes if DEMO else (NODES / n["name"]).is_dir()
+    """A node pack counts as installed only if it has code: a folder from an empty or failed clone
+    (no __init__.py, or missing loose files) is broken and gets installed again."""
+    if DEMO:
+        return n["name"] in demo_nodes
+    d = NODES / n["name"]
+    if not d.is_dir():
+        return False
+    if n.get("files"):
+        return all((d / f["name"]).is_file() for f in n["files"])
+    return (d / "__init__.py").is_file()
 
 
 def catalog_view():
@@ -356,6 +365,8 @@ def install_node(job, step):
         nodes_changed()
         return
     dest = NODES / step["name"]
+    if dest.exists():
+        shutil.rmtree(dest)     # broken leftover (see node_present): start clean
     if step.get("files"):
         # A node pack shipped as loose files on Hugging Face (no git repo), e.g. ComfyUI-Viggle-Remake.
         # Fetch and verify every file first, so a failed checksum never leaves a half-installed folder.
