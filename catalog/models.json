@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "note": "קטלוג בבדיקה. ‏הרישיונות של ה-LoRAs מ-Civitai ושל מודל המסכה עוד לא נבדקו, ובודקים אותם לפני מכירה.",
   "packs": [
     {
@@ -430,6 +430,400 @@
       "used_by": [
         "Motion Control"
       ]
+    },
+    {
+      "id": "ltx25",
+      "name": "LTX-2.5",
+      "tag": "Video",
+      "variant": "22B distilled, int8",
+      "gpu": 48,
+      "description": "מנוע וידאו שני ל-Video Generator: מהיר יותר, עד 20 שניות, עם סאונד. ‏לפני ההתקנה מאשרים את התנאים שלו ב-Hugging Face.",
+      "min_comfyui": "0.47.3",
+      "used_by": [
+        "Video Generator"
+      ],
+      "nodes": [
+        {
+          "name": "rgthree-comfy",
+          "repo": "https://github.com/rgthree/rgthree-comfy",
+          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
+        },
+        {
+          "name": "ComfyUI-KJNodes",
+          "repo": "https://github.com/kijai/ComfyUI-KJNodes",
+          "ref": "main"
+        },
+        {
+          "name": "ComfyUI_Nvidia_VFX_Nodes",
+          "repo": "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes",
+          "ref": "892515e3eb9a4920a131a502a047e47adca9eb0d"
+        },
+        {
+          "name": "ComfyUI-Lokken-VideoTools",
+          "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
+          "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
+        }
+      ],
+      "files": [
+        {
+          "name": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+          "folder": "diffusion_models",
+          "size": 21504034224,
+          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+          "license": "LTX Community License",
+          "needs": "huggingface",
+          "page": "https://huggingface.co/Lightricks/LTX-2.5"
+        },
+        {
+          "name": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+          "folder": "text_encoders",
+          "size": 15372969374,
+          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+          "license": "LTX Community License",
+          "needs": "huggingface",
+          "page": "https://huggingface.co/Lightricks/LTX-2.5"
+        },
+        {
+          "name": "ltx-2.5-video-vae-bf16.safetensors",
+          "folder": "vae",
+          "size": 1472223346,
+          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors",
+          "license": "LTX Community License",
+          "needs": "huggingface",
+          "page": "https://huggingface.co/Lightricks/LTX-2.5"
+        },
+        {
+          "name": "ltx-2.5-video-vae-conv-bf16.safetensors",
+          "folder": "vae",
+          "size": 1452269922,
+          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-conv-bf16.safetensors",
+          "license": "LTX Community License",
+          "needs": "huggingface",
+          "page": "https://huggingface.co/Lightricks/LTX-2.5"
+        },
+        {
+          "name": "ltx-2.5-audio-vae-bf16.safetensors",
+          "folder": "vae",
+          "size": 364866540,
+          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors",
+          "license": "LTX Community License",
+          "needs": "huggingface",
+          "page": "https://huggingface.co/Lightricks/LTX-2.5"
+        },
+        {
+          "name": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+          "folder": "latent_upscale_models",
+          "size": 995778752,
+          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+          "license": "LTX Community License",
+          "needs": "huggingface",
+          "page": "https://huggingface.co/Lightricks/LTX-2.5"
+        }
+      ]
+    },
+    {
+      "id": "wan-animate2",
+      "name": "Wan Animate 2",
+      "tag": "Video",
+      "variant": "Distilled 14B, int8",
+      "gpu": 48,
+      "description": "הדמות שלך עושה את התנועה מסרטון אחר, עם הפנים, הבגדים והרקע שלה. ‏אסור להשתמש בסרטון או בתמונה של אדם אמיתי.",
+      "min_comfyui": "0.47.3",
+      "used_by": [
+        "Motion Control 2"
+      ],
+      "nodes": [
+        {
+          "name": "rgthree-comfy",
+          "repo": "https://github.com/rgthree/rgthree-comfy",
+          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
+        },
+        {
+          "name": "ComfyUI-VideoHelperSuite",
+          "repo": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite",
+          "ref": "main"
+        },
+        {
+          "name": "ComfyUI_Nvidia_VFX_Nodes",
+          "repo": "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes",
+          "ref": "892515e3eb9a4920a131a502a047e47adca9eb0d"
+        },
+        {
+          "name": "ComfyUI-Lokken-VideoTools",
+          "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
+          "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
+        }
+      ],
+      "files": [
+        {
+          "name": "wan_animate_2_distill_int8_convrot.safetensors",
+          "folder": "diffusion_models",
+          "size": 16653175528,
+          "sha256": "d2e566ecac3f164cb1a6b63dc7d868d6678c9affa49fbceb3abe4f9458f89c8a",
+          "url": "https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/main/diffusion_models/wan_animate_2_distill_int8_convrot.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "folder": "text_encoders",
+          "size": 6735906897,
+          "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+          "url": "https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/main/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "clip_vision_h.safetensors",
+          "folder": "clip_vision",
+          "size": 1264219396,
+          "sha256": "64a7ef761bfccbadbaa3da77366aac4185a6c58fa5de5f589b42a65bcc21f161",
+          "url": "https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/main/clip_vision/clip_vision_h.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "Wan2_1_VAE_bf16.safetensors",
+          "folder": "vae",
+          "size": 253806278,
+          "sha256": "1ab9a32cc2c740f6e39d80d367ce5dcc28db8c71b79b28670546b8973e9d75f9",
+          "url": "https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/main/vae/Wan2_1_VAE_bf16.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "qwen3vl_8b_bf16.safetensors",
+          "folder": "text_encoders",
+          "size": 17534334616,
+          "sha256": "68bdc82bc1b66851162ae656225e7e2068166b603db19bd5d5a3b90eb12669a9",
+          "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors",
+          "license": "Apache-2.0 (Qwen3-VL)"
+        }
+      ]
+    },
+    {
+      "id": "wan-animate2-base",
+      "name": "Wan Animate 2 · Base",
+      "tag": "Video",
+      "variant": "Base 14B, int8 + LightX2V",
+      "gpu": 48,
+      "description": "שני מנועים נוספים ל-Motion Control 2: מהיר ב-6 צעדים, ומלא ב-40 צעדים. ‏לא חובה.",
+      "min_comfyui": "0.47.3",
+      "used_by": [
+        "Motion Control 2"
+      ],
+      "nodes": [],
+      "files": [
+        {
+          "name": "wan_animate_2_int8_convrot.safetensors",
+          "folder": "diffusion_models",
+          "size": 16653175528,
+          "sha256": "0580ecdd65e47e97c30df9670d13a6c4a131d26de5a1faf2ccc78392d5167584",
+          "url": "https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/main/diffusion_models/wan_animate_2_int8_convrot.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+          "folder": "loras",
+          "size": 738005744,
+          "sha256": "85c4a61c30e0497aa44b91d93a893b624708461a56fe5485183b28fa07e2dfb3",
+          "url": "https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/main/loras/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
+          "license": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "id": "rife",
+      "name": "RIFE",
+      "tag": "Finishing",
+      "variant": "4.26 frame interpolation",
+      "gpu": 24,
+      "description": "מוסיף פריימי ביניים, מ-24 ל-48 פריימים לשנייה, לתנועה חלקה יותר. ‏קובץ קטן מאוד.",
+      "min_comfyui": "0.47.3",
+      "used_by": [
+        "Video Generator",
+        "Motion Control 2"
+      ],
+      "nodes": [],
+      "files": [
+        {
+          "name": "rife_v4.26.safetensors",
+          "folder": "frame_interpolation",
+          "size": 22674688,
+          "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
+          "url": "https://huggingface.co/Comfy-Org/frame_interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
+          "license": "MIT"
+        }
+      ]
+    },
+    {
+      "id": "latentsync",
+      "name": "LatentSync 1.6",
+      "tag": "Lip sync",
+      "variant": "512 px, best quality",
+      "gpu": 24,
+      "description": "מתקן את תנועת השפתיים בסרטון מוכן לפי הקול. ‏חד יותר ואיטי יותר מ-MuseTalk. ‏לא חובה.",
+      "min_comfyui": "0.47.3",
+      "used_by": [
+        "Video Generator"
+      ],
+      "nodes": [
+        {
+          "name": "ComfyUI-Vidlamp-LipSync",
+          "repo": "https://github.com/Stefanobeck/ComfyUI-Vidlamp-LipSync",
+          "ref": "505ef02899144d3647c6b5abc9b8cab7d4a3c920",
+          "pip": [
+            "diffusers==0.43.0",
+            "accelerate==1.16.0",
+            "omegaconf==2.4.0",
+            "einops",
+            "kornia",
+            "more-itertools",
+            "regex",
+            "absl-py~=2.3",
+            "flatbuffers~=25.9",
+            "sounddevice~=0.5",
+            "certifi",
+            "matplotlib"
+          ],
+          "pip_no_deps": [
+            "mediapipe==1.5.0"
+          ],
+          "pip_if_missing": {
+            "cv2": "opencv-python-headless"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "latentsync_unet.pt",
+          "folder": "latentsync/LatentSync-1.6",
+          "size": 5072222488,
+          "sha256": "0a478e89eb660f82da4c35dbdde8a5adfb27f99d1b4e50edd03729e1e98316d3",
+          "url": "https://huggingface.co/ByteDance/LatentSync-1.6/resolve/main/latentsync_unet.pt",
+          "license": "CreativeML OpenRAIL++-M"
+        },
+        {
+          "name": "tiny.pt",
+          "folder": "latentsync/LatentSync-1.6/whisper",
+          "size": 75572083,
+          "sha256": "65147644a518d12f04e32d6f3b26facc3f8dd46e5390956a9424a650c0ce22b9",
+          "url": "https://huggingface.co/ByteDance/LatentSync-1.6/resolve/main/whisper/tiny.pt",
+          "license": "MIT"
+        },
+        {
+          "name": "config.json",
+          "folder": "latentsync/LatentSync-1.6/vae",
+          "size": 547,
+          "url": "https://huggingface.co/stabilityai/sd-vae-ft-mse/resolve/main/config.json",
+          "license": "MIT"
+        },
+        {
+          "name": "diffusion_pytorch_model.safetensors",
+          "folder": "latentsync/LatentSync-1.6/vae",
+          "size": 334643276,
+          "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+          "url": "https://huggingface.co/stabilityai/sd-vae-ft-mse/resolve/main/diffusion_pytorch_model.safetensors",
+          "license": "MIT"
+        },
+        {
+          "name": "face_landmarker.task",
+          "folder": "mediapipe",
+          "size": 3758596,
+          "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+          "license": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "id": "musetalk",
+      "name": "MuseTalk 1.5",
+      "tag": "Lip sync",
+      "variant": "256 px, fast",
+      "gpu": 24,
+      "description": "מתקן את תנועת השפתיים בסרטון מוכן לפי הקול, מהר. ‏רך יותר בתקריב. ‏לא חובה.",
+      "min_comfyui": "0.47.3",
+      "used_by": [
+        "Video Generator"
+      ],
+      "nodes": [
+        {
+          "name": "ComfyUI-Lestat-MuseTalk",
+          "local": true,
+          "pip": [
+            "diffusers==0.43.0",
+            "accelerate==1.16.0",
+            "absl-py~=2.3",
+            "flatbuffers~=25.9",
+            "sounddevice~=0.5",
+            "certifi",
+            "matplotlib"
+          ],
+          "pip_no_deps": [
+            "mediapipe==1.5.0"
+          ],
+          "pip_if_missing": {
+            "cv2": "opencv-python-headless"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "unet.pth",
+          "folder": "musetalk",
+          "size": 3400074924,
+          "sha256": "7ebf6c98c181e20838e4c0054e96e944ac60d5d692cc01db42839fe11b787007",
+          "url": "https://huggingface.co/TMElyralab/MuseTalk/resolve/main/musetalkV15/unet.pth",
+          "license": "See the MuseTalk model page"
+        },
+        {
+          "name": "musetalk.json",
+          "folder": "musetalk",
+          "size": 748,
+          "url": "https://huggingface.co/TMElyralab/MuseTalk/resolve/main/musetalkV15/musetalk.json",
+          "license": "See the MuseTalk model page"
+        },
+        {
+          "name": "config.json",
+          "folder": "musetalk/sd-vae-ft-mse",
+          "size": 547,
+          "url": "https://huggingface.co/stabilityai/sd-vae-ft-mse/resolve/main/config.json",
+          "license": "MIT"
+        },
+        {
+          "name": "diffusion_pytorch_model.safetensors",
+          "folder": "musetalk/sd-vae-ft-mse",
+          "size": 334643276,
+          "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+          "url": "https://huggingface.co/stabilityai/sd-vae-ft-mse/resolve/main/diffusion_pytorch_model.safetensors",
+          "license": "MIT"
+        },
+        {
+          "name": "config.json",
+          "folder": "musetalk/whisper-tiny",
+          "size": 1983,
+          "url": "https://huggingface.co/openai/whisper-tiny/resolve/main/config.json",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "preprocessor_config.json",
+          "folder": "musetalk/whisper-tiny",
+          "size": 184990,
+          "url": "https://huggingface.co/openai/whisper-tiny/resolve/main/preprocessor_config.json",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "model.safetensors",
+          "folder": "musetalk/whisper-tiny",
+          "size": 151061672,
+          "sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395",
+          "url": "https://huggingface.co/openai/whisper-tiny/resolve/main/model.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "face_landmarker.task",
+          "folder": "mediapipe",
+          "size": 3758596,
+          "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+          "license": "Apache-2.0"
+        }
+      ]
     }
   ],
   "workflows": [
@@ -482,7 +876,12 @@
       "needs": [
         "minimax-h3"
       ],
-      "optional": []
+      "optional": [
+        "ltx25",
+        "rife",
+        "latentsync",
+        "musetalk"
+      ]
     },
     {
       "name": "Motion Control",
@@ -491,6 +890,16 @@
         "viggle"
       ],
       "optional": []
+    },
+    {
+      "name": "Motion Control 2",
+      "needs": [
+        "wan-animate2"
+      ],
+      "optional": [
+        "wan-animate2-base",
+        "rife"
+      ]
     }
   ]
 }

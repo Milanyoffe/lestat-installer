@@ -206,7 +206,8 @@ function vPacks(){
    <div class="grid">${S.packs.map((w,i)=>{
      const j=activeJob(w.name),pct=j&&j.total?Math.min(100,j.done/j.total*100):0,cur=j&&j.steps.find(s=>s.state==='running'||s.state==='checking');
      const chip=j?`<span class="chip run">${j.status==='queued'?'Queued':'Installing'}</span>`:w.installed?`<span class="chip ok">Installed</span>`:w.partial?`<span class="chip part">Partly installed</span>`:`<span class="chip">${esc(w.tag||'Ready')}</span>`;
-     const need=!j&&w.civitai&&!S.tokens.civitai?`<div class="need he" dir="rtl">${ic('warn')}<div>חלק מה-LoRAs בחבילה מגיעים מ-Civitai. ‏לפני ההתקנה מוסיפים מפתח Civitai במסך <a href="#settings">Settings</a>.</div></div>`:'';
+     const need=!j&&w.civitai&&!S.tokens.civitai?`<div class="need he" dir="rtl">${ic('warn')}<div>חלק מה-LoRAs בחבילה מגיעים מ-Civitai. ‏לפני ההתקנה מוסיפים מפתח Civitai במסך <a href="#settings">Settings</a>.</div></div>`:''
+      +(!j&&w.gated?`<div class="need he" dir="rtl">${ic('warn')}<div>החבילה נעולה עד שמאשרים את התנאים. ‏נכנסים ל-<a href="${esc(w.gated)}" target="_blank" rel="noopener">עמוד המודל ב-Hugging Face</a>, מאשרים, ואז מוסיפים מפתח Hugging Face במסך <a href="#settings">Settings</a>.</div></div>`:'');
      return `<div class="wf ${j?'running':''}" id="pack-${esc(w.id)}">
       <div class="top"><span class="num">${String(i+1).padStart(2,'0')}</span>${chip}</div>
       <h3>${esc(w.name)}</h3><div class="var">${esc(w.variant||'')}</div>
@@ -218,7 +219,7 @@ function vPacks(){
       ${j?`<div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><div class="pl"><span class="now">${esc(cur?(cur.state==='checking'?'Checking '+cur.name:cur.name):'Waiting…')}</span><span>${Math.floor(pct)}% · ${gb(j.done)} / ${gb(j.total)} ${rate(j.speed)?'· '+rate(j.speed):''}</span></div></div>`
         :`<div class="act">${w.installed?`<span class="btn done">${ic('check')}Installed</span>`:`<button class="btn" data-install="${esc(w.id)}">${ic('dl')}${w.partial?'Install the rest':'Install'}</button>`}<button class="link" data-files="${esc(w.id)}">${open.has(w.id)?'Hide files':'Show files'}</button></div>`}
      </div>`}).join('')}</div>
-   ${S.workflows.length?`<div class="panel"><h2>Which packs each workflow needs <span class="he" dir="rtl">חבילה שמסומנת optional נדרשת רק לשלב ה-Enhancer</span></h2>
+   ${S.workflows.length?`<div class="panel"><h2>Which packs each workflow needs <span class="he" dir="rtl">חבילה שמסומנת optional נדרשת רק לשלב או למנוע שמדליקים במתג</span></h2>
     <div class="map">${S.workflows.map(w=>`<div class="maprow"><span>${esc(w.name)}</span><span class="packs">${w.needs.map(id=>pk(id)).join('')}${(w.optional||[]).map(id=>pk(id,1)).join('')}</span></div>`).join('')}</div></div>`:''}`;
 }
 function vOutputs(){

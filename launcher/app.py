@@ -29,7 +29,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.4.1"
+VERSION = "0.5.0"
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
 CATALOG = Path(os.environ.get("LESTAT_CATALOG", HERE.parent / "catalog" / "models.json"))
@@ -45,7 +45,11 @@ RESTART_CMD = os.environ.get("COMFY_RESTART_CMD", "")
 COMFY_URL = os.environ.get("COMFY_INTERNAL_URL", "http://127.0.0.1:18188")   # ComfyUI itself, behind the image's proxy
 
 FOLDERS = ["checkpoints", "diffusion_models", "loras", "vae", "text_encoders", "clip_vision",
-           "controlnet", "upscale_models", "embeddings", "sams", "ultralytics/bbox", "SEEDVR2", "latent_upscale_models"]
+           "controlnet", "upscale_models", "embeddings", "sams", "ultralytics/bbox", "SEEDVR2", "latent_upscale_models",
+           "frame_interpolation"]
+# Folders only packs use: the lip-sync tools read their files from these exact places.
+PACK_FOLDERS = ["mediapipe", "latentsync/LatentSync-1.6", "latentsync/LatentSync-1.6/whisper", "latentsync/LatentSync-1.6/vae",
+                "musetalk", "musetalk/sd-vae-ft-mse", "musetalk/whisper-tiny"]
 SAFE_NAME = re.compile(r"^[\w.\-() ]{1,200}$")
 GITHUB_REPO = re.compile(r"^https://github\.com/[\w.-]+/([\w.-]+?)(?:\.git)?/?$")
 CHUNK = 1 << 20
@@ -94,7 +98,7 @@ def catalog():
 
 
 def model_path(folder, name):
-    if folder not in FOLDERS:
+    if folder not in FOLDERS + PACK_FOLDERS:
         raise UserError("Unknown model folder.")
     if not name or not SAFE_NAME.match(name) or name.startswith("."):
         raise UserError("Bad file name.")
@@ -134,6 +138,8 @@ def catalog_view():
                     "size": sum(f.get("size", 0) for f in files),
                     "left": sum(f.get("size", 0) for f in files if not f["present"]),
                     "civitai": any(f.get("needs") == "civitai" and not f["present"] for f in files),
+                    # A gated Hugging Face page: a token, and the licence accepted there by the user.
+                    "gated": next((f["page"] for f in files if f.get("needs") == "huggingface" and not f["present"]), ""),
                     # "Partly installed" means model files are already here (from an earlier try, or shared
                     # with another pack). A shared node pack alone does not count.
                     "installed": installed, "partial": not installed and any(f["present"] for f in files)})
@@ -144,7 +150,7 @@ def models_on_disk():
     if DEMO:
         return list(demo_models)
     found = []
-    for folder in FOLDERS:
+    for folder in FOLDERS + PACK_FOLDERS:
         d = MODELS / folder
         if d.is_dir():
             for p in d.iterdir():
@@ -292,7 +298,8 @@ def download(job, step):
     except urllib.error.HTTPError as e:
         host = urllib.parse.urlparse(step["url"]).hostname or ""
         if e.code in (401, 403) and "huggingface" in host:
-            raise UserError("This file needs a Hugging Face token, and access approved on its page. Add the token in Settings.")
+            page = step.get("page") or "its Hugging Face page"
+            raise UserError(f"This file is locked. Sign in to Hugging Face, accept the terms on {page}, then add your token in Settings and install again.")
         if e.code in (401, 403) and "civitai" in host:
             raise UserError("This file needs a Civitai token. Add it in Settings.")
         raise UserError(f"Download failed with HTTP {e.code}.")
@@ -386,6 +393,18 @@ def install_node(job, step):
         job["restart"] = True
         nodes_changed()
         return
+    if step.get("local"):
+        # One of our own node packs: it ships with the installer.
+        src = (HERE.parent / "custom_nodes" / step["name"]).resolve()
+        if not SAFE_NAME.match(step["name"]) or not (src / "__init__.py").is_file():
+            raise UserError(f"{step['name']} is missing from this version of the installer. Restart the pod to update it.")
+        pip_install(step)
+        shutil.copytree(src, dest, ignore=shutil.ignore_patterns("__pycache__"))
+        job["restart"] = True
+        nodes_changed()
+        return
+    if "pip" in step:
+        pip_install(step)       # before the clone: if the packages do not fit, nothing is left half installed
     run(["git", "clone", "--depth", "1" if step.get("ref", "main") in ("main", "master") else "50",
          step["repo"], str(dest)], "git clone")
     ref = step.get("ref", "main")
@@ -393,10 +412,43 @@ def install_node(job, step):
         run(["git", "-C", str(dest), "fetch", "--depth", "1", "origin", ref], "git fetch")
         run(["git", "-C", str(dest), "checkout", ref], "git checkout")
     req = dest / "requirements.txt"
-    if req.exists():
+    if req.exists() and "pip" not in step:
         run([COMFY_PY, "-m", "pip", "install", "--no-cache-dir", "-r", str(req)], "pip install")
     job["restart"] = True
     nodes_changed()
+
+
+# Packages ComfyUI itself stands on: a node pack may never change their version.
+PINNED = ("torch", "torchvision", "torchaudio", "numpy", "transformers", "tokenizers", "pillow", "opencv-python",
+          "opencv-python-headless", "opencv-contrib-python", "opencv-contrib-python-headless", "comfy-kitchen", "av")
+
+
+def pip_install(step):
+    """Install a pack's Python packages from the catalog, without touching what ComfyUI runs on.
+
+    "pip": normal install. "pip_no_deps": packages whose own requirements would replace something ComfyUI
+    uses. "pip_if_missing": {module: package}, installed only when that module is not there yet.
+    PINNED packages are held at their current version, and transformers is also named in the install, so
+    pip keeps everything it needs (huggingface-hub, safetensors) inside the range it accepts. If a package
+    cannot live with that, the install stops and ComfyUI stays as it was."""
+    got = subprocess.run([COMFY_PY, "-m", "pip", "list", "--format=json", "--disable-pip-version-check"],
+                         capture_output=True, text=True, timeout=120)
+    if got.returncode:
+        raise UserError("Could not read the installed Python packages, so nothing was installed.")
+    have = {p["name"].lower(): p["version"] for p in json.loads(got.stdout)}
+    limits = SETTINGS.parent / "constraints.txt"
+    limits.parent.mkdir(parents=True, exist_ok=True)
+    limits.write_text("".join(f"{n}=={have[n]}\n" for n in PINNED if n in have))
+    base = [COMFY_PY, "-m", "pip", "install", "--no-cache-dir", "--disable-pip-version-check", "-c", str(limits)]
+    if step.get("pip"):
+        run(base + step["pip"] + [f"{n}=={have[n]}" for n in ("transformers",) if n in have], "pip install")
+    alone = list(step.get("pip_no_deps", []))
+    for module, package in step.get("pip_if_missing", {}).items():
+        test = [COMFY_PY, "-c", "import sys, importlib.util as u; sys.exit(u.find_spec(sys.argv[1]) is None)", module]
+        if subprocess.run(test, capture_output=True, timeout=60).returncode:
+            alone.append(package)
+    if alone:
+        run(base + ["--no-deps"] + alone, "pip install")
 
 
 # ---------------------------------------------------------------- ComfyUI restart after node installs

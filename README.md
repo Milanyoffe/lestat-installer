@@ -14,4 +14,5 @@ Lestat workflows need and the installer starting on port 3000 by itself. GitHub 
 tests it without a GPU and pushes it to `ghcr.io`.
 
 Copyright (c) 2026 Lestat. All rights reserved. This code is published so the template can run it;
-it is not licensed for reuse.
+it is not licensed for reuse. Parts of `custom_nodes/ComfyUI-Lestat-MuseTalk` come from MuseTalk (MIT), see its
+NOTICE file.
