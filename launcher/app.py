@@ -32,7 +32,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
 CATALOG = Path(os.environ.get("LESTAT_CATALOG", HERE.parent / "catalog" / "models.json"))
@@ -53,9 +53,9 @@ COMFY_URL = os.environ.get("COMFY_INTERNAL_URL", "http://127.0.0.1:18188")   # C
 FOLDERS = ["checkpoints", "diffusion_models", "loras", "vae", "text_encoders", "clip_vision",
            "controlnet", "upscale_models", "embeddings", "sams", "ultralytics/bbox", "SEEDVR2", "latent_upscale_models",
            "frame_interpolation"]
-# Folders only packs use: the lip-sync tools read their files from these exact places.
+# Folders only packs use: the lip-sync tools and the face finder read their files from these exact places.
 PACK_FOLDERS = ["mediapipe", "latentsync/LatentSync-1.6", "latentsync/LatentSync-1.6/whisper", "latentsync/LatentSync-1.6/vae",
-                "musetalk", "musetalk/sd-vae-ft-mse", "musetalk/whisper-tiny"]
+                "musetalk", "musetalk/sd-vae-ft-mse", "musetalk/whisper-tiny", "detection"]
 SAFE_NAME = re.compile(r"^[\w.\-() ]{1,200}$")
 GITHUB_REPO = re.compile(r"^https://github\.com/[\w.-]+/([\w.-]+?)(?:\.git)?/?$")
 CHUNK = 1 << 20
@@ -136,6 +136,12 @@ def node_present(n):
         return False
     if n.get("files"):
         return all((d / f["name"]).is_file() for f in n["files"])
+    if n.get("local"):
+        # Our own pack ships with the installer: after an update of the installer, an older copy counts as missing,
+        # so the card offers Install again and the new code replaces it.
+        for f in (HERE.parent / "custom_nodes" / n["name"]).glob("*.py"):
+            if not (d / f.name).is_file() or (d / f.name).read_bytes() != f.read_bytes():
+                return False
     return (d / "__init__.py").is_file()
 
 

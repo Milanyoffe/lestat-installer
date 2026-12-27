@@ -1,0 +1,7 @@
+Lestat Face Tools
+
+Our own code. It uses the face landmarks that ComfyUI's built-in MediaPipe nodes find (MediaPipe Face Landmarker,
+Apache-2.0, https://huggingface.co/Comfy-Org/mediapipe). The model file is not included.
+
+Hiding the eyes and nose of the source, with the mouth left sharp, follows a user report in the Viggle Remake
+community: https://huggingface.co/Viggle/Viggle-Remake/discussions/9
