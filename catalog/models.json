@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
+  "version": "0.9.1",
   "note": "קטלוג בבדיקה. ‏הרישיונות של ה-LoRAs מ-Civitai ושל מודל המסכה עוד לא נבדקו, ובודקים אותם לפני מכירה.",
   "packs": [
     {
@@ -606,6 +606,14 @@
           "license": "LTX Community License",
           "needs": "huggingface",
           "page": "https://huggingface.co/Lightricks/LTX-2.5"
+        },
+        {
+          "name": "nafasp_ltx_25_500.safetensors",
+          "folder": "loras",
+          "size": 428150664,
+          "sha256": "0ff35e80286f845cc5ab9271a8310c3fe0dd8f1e9cecef7a728eb6a9629a4c20",
+          "url": "https://civitai.com/api/download/models/3451242?fileId=3351357",
+          "license": "Civitai: no selling allowed by the author"
         },
         {
           "name": "rife_v4.26.safetensors",
