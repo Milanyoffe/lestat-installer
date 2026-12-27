@@ -29,7 +29,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
 CATALOG = Path(os.environ.get("LESTAT_CATALOG", HERE.parent / "catalog" / "models.json"))
@@ -42,6 +42,9 @@ OUTPUT = COMFY / "output"
 SETTINGS = Path(os.environ.get("LESTAT_SETTINGS", "/workspace/.lestat/settings.json"))
 COMFY_PY = os.environ.get("COMFY_PYTHON", sys.executable)
 RESTART_CMD = os.environ.get("COMFY_RESTART_CMD", "")
+# Where updates come from: the same two settings, and the same defaults, as runpod/bootstrap.sh.
+REPO_URL = os.environ.get("LESTAT_REPO") or "https://github.com/Milanyoffe/lestat-installer.git"
+BRANCH = os.environ.get("LESTAT_BRANCH") or "main"
 COMFY_URL = os.environ.get("COMFY_INTERNAL_URL", "http://127.0.0.1:18188")   # ComfyUI itself, behind the image's proxy
 
 FOLDERS = ["checkpoints", "diffusion_models", "loras", "vae", "text_encoders", "clip_vision",
@@ -64,6 +67,7 @@ tokens = {"hf": os.environ.get("HF_TOKEN", ""), "civitai": os.environ.get("CIVIT
 # ComfyUI loads custom nodes only when it starts. After a node install the installer restarts it by itself,
 # once ComfyUI is idle. status: "" | waiting | restarting | ready | manual | failed
 restart = {"status": "", "at": 0.0, "installed": 0.0}
+updating = False               # an update is running: no new jobs until it is over
 
 
 class UserError(Exception):
@@ -172,6 +176,8 @@ def new_job(kind, title, steps):
            "status": "queued", "error": "", "done": 0, "total": sum(s.get("size") or 0 for s in steps),
            "speed": 0, "restart": False, "cancel": False, "created": time.time()}
     with lock:
+        if updating:
+            raise UserError("The installer is updating. Try again in a moment.")
         jobs.append(job)
         del jobs[:-40]
     wake.set()
@@ -599,8 +605,78 @@ def act_restart(_):
     return {"message": "ComfyUI is restarting. It takes about a minute."}
 
 
+# ---------------------------------------------------------------- update
+# A pod takes the newest installer and pack list when it starts (runpod/bootstrap.sh). This does the same on a
+# pod that is already running, so a new pack does not need a new pod or a terminal.
+
+def git(*args, timeout=120):
+    try:
+        p = subprocess.run(["git", "-C", str(HERE.parent), *args], capture_output=True, timeout=timeout)
+    except FileNotFoundError:
+        raise UserError("Git is missing on this pod. Restart the pod to update.")
+    except subprocess.TimeoutExpired:
+        raise UserError("GitHub did not answer in time. Try again.")
+    if p.returncode:
+        raise UserError("Update failed: " + p.stderr.decode("utf-8", "replace").strip()[-200:])
+    return p.stdout
+
+
+def reexec():
+    time.sleep(1)              # let the answer reach the browser first
+    os.execv(sys.executable, [sys.executable, *sys.argv])
+
+
+def act_update(_):
+    global updating
+    if DEMO:
+        return {"changed": False, "message": "You have the newest version."}
+    # Only the copy bootstrap.sh made: the reset below would wipe unsaved work in any other folder.
+    if HERE.parent != (SETTINGS.parent / "src").resolve():
+        raise UserError("This copy of the installer updates when the pod starts. Restart the pod.")
+    with lock:
+        if updating:
+            raise UserError("Already updating.")
+        if any(j["status"] in ("queued", "running") for j in jobs):
+            raise UserError("Wait until the installs are finished, then update.")
+        if restart["status"] in ("waiting", "restarting"):
+            raise UserError("ComfyUI is about to restart. Try again in a minute.")
+        updating = True
+    done = False
+    try:
+        before = {p["id"] for p in catalog()["packs"]}
+        if not (HERE.parent / ".git").exists():        # the copy built into the image has no git history
+            git("init", "-q")
+        git("fetch", "-q", "--depth", "1", REPO_URL, BRANCH)
+        app, cat = git("show", "FETCH_HEAD:launcher/app.py"), git("show", "FETCH_HEAD:catalog/models.json")
+        # Try the new version before it replaces this one: a broken update must not take the installer down.
+        trial = SETTINGS.parent / "update_check.py"
+        try:
+            added = [p["name"] for p in json.loads(cat)["packs"] if p["id"] not in before]
+            trial.write_bytes(app)
+            if subprocess.run([sys.executable, str(trial), "--help"], capture_output=True, timeout=30).returncode:
+                raise ValueError("the new version does not start")
+        except (ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+            raise UserError("The new version has a problem, so nothing was changed.")
+        finally:
+            trial.unlink(missing_ok=True)
+        new_app = app.replace(b"\r\n", b"\n") != Path(__file__).read_bytes().replace(b"\r\n", b"\n")
+        git("add", "-A")                                # so the comparison also sees files changed by hand
+        changed = subprocess.run(["git", "-C", str(HERE.parent), "diff", "--cached", "--quiet", "FETCH_HEAD"],
+                                 capture_output=True, timeout=60).returncode != 0
+        git("reset", "-q", "--hard", "FETCH_HEAD")
+        done = new_app                                  # keep "updating" on: this process is about to be replaced
+    finally:
+        if not done:
+            updating = False
+    if new_app:
+        threading.Thread(target=reexec, daemon=True).start()
+    message = ("Updated. New packs: " + ", ".join(added) + ".") if added else "Updated." if changed else "You have the newest version."
+    return {"changed": changed, "message": message}
+
+
 ACTIONS = {"/api/install": act_install, "/api/model": act_model, "/api/node": act_node,
-           "/api/cancel": act_cancel, "/api/settings": act_settings, "/api/restart": act_restart}
+           "/api/cancel": act_cancel, "/api/settings": act_settings, "/api/restart": act_restart,
+           "/api/update": act_update}
 
 
 # ---------------------------------------------------------------- outputs

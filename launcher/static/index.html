@@ -138,11 +138,14 @@
   .restart{margin:4px 16px 14px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#120f1d;box-shadow:inset 0 0 0 1px #2b2145;font-size:12.5px;color:#cbbff0}
   .restart .btn{margin-left:auto;height:30px;padding:0 11px;font-size:12px}
 
+  .upd{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:24px 0 32px}
+  .upd .he{color:var(--dim);font-size:13.5px}
+  .upd .btn[disabled]{opacity:.6;cursor:default}
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;z-index:40;padding:11px 16px;border-radius:11px;background:var(--s3);box-shadow:inset 0 0 0 1px var(--line2),0 20px 40px -10px #000;font-size:13.5px;transition:all .4s var(--ease);pointer-events:none}
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .toast.bad{color:var(--err)}
 
-  @media (max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.side-end{display:none}nav{display:flex;overflow:auto;padding-bottom:10px}nav a{white-space:nowrap}
+  @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto}.side-end{display:none}nav{display:flex;overflow:auto;padding-bottom:10px}nav a{white-space:nowrap}
     .page{padding:34px 18px 160px}h1{font-size:32px}.form{grid-template-columns:1fr}.maprow{grid-template-columns:1fr;gap:8px}.act-dock{left:12px;right:12px;width:auto}}
 </style>
 </head>
@@ -173,12 +176,29 @@ const P={wf:'<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14
  node:'<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 01-10 0zM12 16v5"/>',
  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
  dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+ sync:'<path d="M20 11a8 8 0 00-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0014.5 3.5L20 15M20 20v-5h-5"/>',
  warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
 
 const VIEWS=['packs','outputs','models','nodes','settings'],pickView=h=>VIEWS.includes(h)?h:'packs';
-let S=null,view=pickView(location.hash.slice(1)),open=new Set(),dockHidden=false,timer,lastR='';
-const toast=(t,bad)=>{const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2600)};
+let S=null,view=pickView(location.hash.slice(1)),open=new Set(),dockHidden=false,timer,lastR='',checking=false;
+const toast=(t,bad,ms)=>{const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',ms||2600)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* Update: the installer may replace itself, so wait until it answers again and load the new page. */
+async function update(){
+  checking=true;render();
+  try{
+    const r=await api('/api/update',{});
+    if(r.changed){
+      sessionStorage.setItem('updated',r.message);
+      await sleep(2500);
+      for(let i=0;i<40;i++){try{if((await fetch('/api/health',{cache:'no-store'})).ok)break}catch(e){}await sleep(1000)}
+      location.reload();return;
+    }
+    toast(r.message);
+  }catch(err){toast(err.message,true,6000)}
+  checking=false;render();
+}
 
 async function api(path,body){
   const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-Lestat':'1'},body:JSON.stringify(body)}:{headers:{'X-Lestat':'1'}});
@@ -203,6 +223,7 @@ function vPacks(){
   const byId=Object.fromEntries(S.packs.map(p=>[p.id,p]));
   const pk=(id,opt)=>{const p=byId[id];if(!p)return'';return `<button class="pk ${p.installed?'ok':''} ${opt?'opt':''}" data-goto="${esc(id)}">${p.installed?ic('check'):''}${esc(p.name)}${opt?'<i>optional</i>':''}</button>`};
   return `<div class="kicker">Lestat Toolkit</div><h1>Install a model pack<em>.</em></h1>
+   <div class="upd"><button class="btn ghost" id="up" ${checking?'disabled':''}>${ic('sync')}${checking?'Updating…':'Check for updates'}</button><span class="he" dir="rtl">חסרה כאן חבילה חדשה? ‏לוחצים כדי לעדכן את הרשימה. ‏לא צריך פוד חדש.</span></div>
    <div class="grid">${S.packs.map((w,i)=>{
      const j=activeJob(w.name),pct=j&&j.total?Math.min(100,j.done/j.total*100):0,cur=j&&j.steps.find(s=>s.state==='running'||s.state==='checking');
      const chip=j?`<span class="chip run">${j.status==='queued'?'Queued':'Installing'}</span>`:w.installed?`<span class="chip ok">Installed</span>`:w.partial?`<span class="chip part">Partly installed</span>`:`<span class="chip">${esc(w.tag||'Ready')}</span>`;
@@ -294,7 +315,8 @@ function render(){
 
 /* ---- events ---- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-install],[data-files],[data-cancel],[data-goto],#rs,#clear');if(!t)return;
+  const t=e.target.closest('[data-install],[data-files],[data-cancel],[data-goto],#rs,#clear,#up');if(!t)return;
+  if(t.id==='up'){if(!checking)update();return}
   if(t.dataset.goto){const c=document.getElementById('pack-'+t.dataset.goto);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1400)}return}
   try{
     if(t.dataset.install){await api('/api/install',{id:t.dataset.install});dockHidden=false;toast('Added to the queue')}
@@ -318,6 +340,7 @@ document.addEventListener('submit',async e=>{
 addEventListener('hashchange',()=>{view=pickView(location.hash.slice(1));render();scrollTo(0,0)});
 /* ComfyUI link: on RunPod the proxy host carries the port, so swap 3000 for 8188 */
 const h=location.host;$('#comfy').href=h.includes('-3000.proxy.runpod.net')?location.protocol+'//'+h.replace('-3000.','-8188.'):location.protocol+'//'+location.hostname+':8188';
+const upd=sessionStorage.getItem('updated');if(upd){sessionStorage.removeItem('updated');toast(upd,false,7000)}
 refresh();
 </script>
 </body>
