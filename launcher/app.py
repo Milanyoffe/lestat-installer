@@ -12,6 +12,8 @@ Run with --demo to simulate everything (no network, no disk writes).
 import argparse
 import hashlib
 import hmac
+import http.client
+import io
 import secrets
 import shutil
 import json
@@ -23,13 +25,14 @@ import threading
 import time
 import uuid
 import zipfile
+from collections import deque
 import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
 CATALOG = Path(os.environ.get("LESTAT_CATALOG", HERE.parent / "catalog" / "models.json"))
@@ -56,6 +59,10 @@ PACK_FOLDERS = ["mediapipe", "latentsync/LatentSync-1.6", "latentsync/LatentSync
 SAFE_NAME = re.compile(r"^[\w.\-() ]{1,200}$")
 GITHUB_REPO = re.compile(r"^https://github\.com/[\w.-]+/([\w.-]+?)(?:\.git)?/?$")
 CHUNK = 1 << 20
+# Big files download in pieces over several connections: many hosts limit the speed of each connection.
+CONNECTIONS = 8
+PARALLEL_MIN = 64 * CHUNK      # smaller files use one connection
+PIECE, PIECE_BIG, BIG_FILE = 16 * CHUNK, 64 * CHUNK, 2 << 30
 
 DEMO = False
 lock = threading.Lock()
@@ -220,19 +227,34 @@ def worker():
         job["speed"] = 0
 
 
-def track(job, step, n, t0, base):
-    step["done"] = step.get("done", 0) + n
-    job["done"] += n
-    dt = time.time() - t0
-    if dt > 0.3:
-        job["speed"] = int((step["done"] - base) / dt)
+recent = deque()               # (time, bytes) of the last seconds, for the speed on screen
+
+
+def track(job, step, n, measure=True):
+    """Count n more bytes. measure=False: bytes that were already on disk, or a piece that starts again."""
+    now = time.time()
+    with lock:
+        step["done"] = step.get("done", 0) + n
+        job["done"] += n
+        if not measure:
+            return
+        recent.append((now, n))
+        while recent and now - recent[0][0] > 6:
+            recent.popleft()
+        dt = now - recent[0][0]
+        if dt > 0.3:
+            job["speed"] = int(sum(b for _, b in recent) / dt)
 
 
 # ---------------------------------------------------------------- downloads
 
-def auth_headers(url):
+def on_site(url, site):
     host = urllib.parse.urlparse(url).hostname or ""
-    if host.endswith("huggingface.co") and tokens["hf"]:
+    return host == site or host.endswith("." + site)
+
+
+def auth_headers(url):
+    if on_site(url, "huggingface.co") and tokens["hf"]:
         return {"Authorization": "Bearer " + tokens["hf"]}
     return {}
 
@@ -240,8 +262,7 @@ def auth_headers(url):
 def with_token(url):
     """Civitai redirects to signed storage URLs that reject an Authorization
     header, so its token goes in the query string of the first request only."""
-    host = urllib.parse.urlparse(url).hostname or ""
-    if host.endswith("civitai.com") and tokens["civitai"]:
+    if on_site(url, "civitai.com") and tokens["civitai"]:
         return url + ("&" if "?" in url else "?") + "token=" + urllib.parse.quote(tokens["civitai"])
     return url
 
@@ -270,7 +291,7 @@ def verify(path, expected, job, step):
                 break
             h.update(b)
     if h.hexdigest() != expected.lower():
-        path.unlink(missing_ok=True)
+        forget(path)
         raise UserError(f"{path.name} arrived damaged (checksum mismatch) and was deleted. Press install again.")
 
 
@@ -279,6 +300,159 @@ def filename_from(resp, url):
     m = re.search(r"filename\*?=(?:UTF-8'')?\"?([^\";]+)", cd)
     name = urllib.parse.unquote(m.group(1)) if m else urllib.parse.unquote(urllib.parse.urlparse(url).path.rsplit("/", 1)[-1])
     return re.sub(r"[^\w.\-() ]", "_", name).strip() or "model.safetensors"
+
+
+class Stopped(Exception):
+    """This connection ends: the job was cancelled, another one failed, or the host wants fewer of them."""
+
+
+def map_path(part):
+    return part.with_name(part.name[:-len(".part")] + ".map.part")
+
+
+def forget(part):
+    part.unlink(missing_ok=True)
+    map_path(part).unlink(missing_ok=True)
+
+
+def total_size(resp):
+    """The whole file's size, from a 206 answer's Content-Range. 0 when the host does not say."""
+    m = re.fullmatch(r"bytes \d+-\d+/(\d+)", (resp.headers.get("Content-Range") or "").strip())
+    return int(m.group(1)) if resp.status == 206 and m else 0
+
+
+def download_parallel(job, step, first, part, have):
+    """Download one big file over several connections, piece by piece, straight to its place in the file.
+
+    first: the answer to a request for the file, which showed that the host can send parts of it.
+    A small map file next to the .part file lists the finished pieces, so a cancelled or failed download
+    continues where it stopped."""
+    total, etag = total_size(first), first.headers.get("ETag") or ""
+    ident = step.get("sha256") or etag
+    size = PIECE_BIG if total >= BIG_FILE else PIECE
+    count = -(-total // size)
+    # The storage link behind the redirect: signed, valid for a while. The host is asked for a new one when it expires.
+    link = {"url": first.geturl()}
+    first.close()
+
+    pieces = map_path(part)
+    done = set()
+    try:
+        old = json.loads(pieces.read_text())
+        if ident and part.exists() and (old["id"], old["total"], old["size"]) == (ident, total, size):
+            done = {i for i in old["done"] if isinstance(i, int) and 0 <= i < count}
+    except FileNotFoundError:
+        done = set(range(have // size))          # a plain .part file from one connection: its start is good
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+
+    def save():
+        tmp = pieces.with_name(pieces.name[:-len(".map.part")] + ".map.new.part")
+        tmp.write_text(json.dumps({"id": ident, "total": total, "size": size, "done": sorted(done)}))
+        os.replace(tmp, pieces)
+
+    save()                                       # before the file gets its full length: the map says what is real
+    with open(part, "r+b" if part.exists() else "w+b") as fh:
+        fh.truncate(total)
+
+    def length(i):
+        return min(size, total - i * size)
+
+    track(job, step, sum(length(i) for i in done), measure=False)
+    todo = deque(i for i in range(count) if i not in done)
+    guard, stop, errors = threading.Lock(), threading.Event(), []
+    live = [min(CONNECTIONS, len(todo))]
+
+    def renew(used):
+        """A fresh storage link, unless another connection already got one."""
+        with guard:
+            if link["url"] == used:
+                req = urllib.request.Request(with_token(step["url"]), headers={
+                    "User-Agent": "lestat-installer/" + VERSION, "Range": "bytes=0-0", **auth_headers(step["url"])})
+                with opener.open(req, timeout=60) as r:
+                    link["url"] = r.geturl()
+
+    def fetch(i, fh):
+        start, end, tries = i * size, i * size + length(i), 0
+        pos = start
+        try:
+            while pos < end:
+                url = link["url"]
+                headers = {"User-Agent": "lestat-installer/" + VERSION, "Range": f"bytes={pos}-{end - 1}"}
+                if urllib.parse.urlparse(url).hostname == urllib.parse.urlparse(step["url"]).hostname:
+                    headers.update(auth_headers(url))
+                try:
+                    with opener.open(urllib.request.Request(url, headers=headers), timeout=60) as r:
+                        if total_size(r) != total or (etag and r.headers.get("ETag") not in (None, etag)):
+                            raise UserError("The file changed on the server during the download. Press install again.")
+                        fh.seek(pos)
+                        while pos < end:
+                            if stop.is_set():
+                                raise Stopped
+                            b = r.read(min(CHUNK, end - pos))
+                            if not b:
+                                raise OSError("the connection closed early")
+                            fh.write(b)
+                            pos += len(b)
+                            tries = 0
+                            track(job, step, len(b))
+                        fh.flush()
+                except (OSError, http.client.HTTPException) as e:      # HTTPError and URLError are OSErrors
+                    if stop.is_set():
+                        raise Stopped
+                    code = getattr(e, "code", 0)
+                    if code in (429, 503) and tries >= 2:      # not after one refusal: that can be a passing moment
+                        with guard:
+                            if live[0] > 1:
+                                live[0] -= 1                           # the host wants fewer connections
+                                raise Stopped
+                    tries += 1
+                    if tries > 6:
+                        raise UserError(f"The download keeps failing ({f'HTTP {code}' if code else type(e).__name__}). "
+                                        "Press install again to continue it.")
+                    stop.wait(min(2 ** tries, 30))
+                    if code in (400, 401, 403, 404, 410):
+                        try:
+                            renew(url)
+                        except (OSError, http.client.HTTPException):
+                            pass                                       # counted as a failed try next time round
+        except BaseException:
+            track(job, step, start - pos, measure=False)               # this piece starts again next time
+            raise
+
+    def connection():
+        i = None
+        try:
+            with open(part, "r+b", buffering=0) as raw, io.BufferedRandom(raw, CHUNK) as fh:
+                while not stop.is_set():
+                    with guard:
+                        i = todo.popleft() if todo else None
+                    if i is None:
+                        return
+                    fetch(i, fh)
+                    with guard:
+                        done.add(i)
+                        save()
+        except Stopped:
+            with guard:
+                todo.appendleft(i)
+        except Exception as e:
+            errors.append(e)
+            stop.set()
+
+    while todo and not errors and not job["cancel"]:                   # again only if a piece was handed back at the end
+        threads = [threading.Thread(target=connection, daemon=True) for _ in range(live[0])]
+        for t in threads:
+            t.start()
+        for t in threads:
+            while t.is_alive():
+                t.join(0.3)
+                if job["cancel"]:
+                    stop.set()
+    if errors:
+        raise errors[0]
+    if len(done) != count:
+        raise UserError("Cancelled. The partial file is kept, so the next try continues from here.")
 
 
 def download(job, step):
@@ -294,11 +468,12 @@ def download(job, step):
     else:
         dest = None
 
+    recent.clear()
     part = (dest.with_name(dest.name + ".part") if dest else None)
-    have = part.stat().st_size if part and part.exists() else 0
-    headers = {"User-Agent": "lestat-installer/" + VERSION, **auth_headers(step["url"])}
-    if have:
-        headers["Range"] = f"bytes={have}-"
+    have = part.stat().st_size if part and part.exists() and not map_path(part).exists() else 0
+    if have and have >= (step.get("size") or have + 1):
+        have = 0                                 # nothing left to ask for: a complete file that was never checked
+    headers = {"User-Agent": "lestat-installer/" + VERSION, "Range": f"bytes={have}-", **auth_headers(step["url"])}
     try:
         resp = opener.open(urllib.request.Request(with_token(step["url"]), headers=headers), timeout=60)
     except urllib.error.HTTPError as e:
@@ -321,28 +496,32 @@ def download(job, step):
         if resp.status != 206:
             have = 0
         length = int(resp.headers.get("Content-Length") or 0)
-        total = have + length if length else 0
+        total = total_size(resp) or (have + length if length else 0)
         if total and not step.get("size"):
             step["size"] = total
             job["total"] += total
         step["done"] = 0
-        track(job, step, have, time.time(), 0)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        t0, base = time.time(), step["done"]
-        with open(part, "ab" if have else "wb") as fh:
-            while True:
-                if job["cancel"]:
-                    raise UserError("Cancelled. The partial file is kept, so the next try continues from here.")
-                chunk = resp.read(CHUNK)
-                if not chunk:
-                    break
-                fh.write(chunk)
-                track(job, step, len(chunk), t0, base)
+        if total_size(resp) >= PARALLEL_MIN:
+            download_parallel(job, step, resp, part, have)
+        else:
+            map_path(part).unlink(missing_ok=True)
+            track(job, step, have, measure=False)
+            with open(part, "ab" if have else "wb") as fh:
+                while True:
+                    if job["cancel"]:
+                        raise UserError("Cancelled. The partial file is kept, so the next try continues from here.")
+                    chunk = resp.read(CHUNK)
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+                    track(job, step, len(chunk))
     if total and part.stat().st_size != total:
         raise UserError("The download stopped early. Press install again to continue it.")
     if step.get("sha256"):
         verify(part, step["sha256"], job, step)
     os.replace(part, dest)
+    forget(part)
 
 
 def demo_download(job, step):
@@ -357,13 +536,14 @@ def demo_download(job, step):
         job["done"] += size
         return
     step["done"] = 0
-    t0, seconds = time.time(), 1.2 + min(size / 6e9, 3.5)
+    recent.clear()
+    seconds = 1.2 + min(size / 6e9, 3.5)
     while step["done"] < size:
         if job["cancel"]:
             raise UserError("Cancelled.")
         time.sleep(0.1)
         n = min(size - step["done"], int(size / seconds * 0.1))
-        track(job, step, n, t0, 0)
+        track(job, step, n)
     with lock:
         demo_models.append({"folder": step["folder"], "name": step["name"], "size": size})
 
