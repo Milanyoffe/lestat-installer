@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "note": "קטלוג בבדיקה. ‏הרישיונות של ה-LoRAs מ-Civitai ושל מודל המסכה עוד לא נבדקו, ובודקים אותם לפני מכירה.",
   "packs": [
     {
@@ -171,7 +171,8 @@
         "Dataset Generator",
         "Qwen 2.1 Generator + Editor",
         "Carousel Generator",
-        "Motion Control"
+        "Motion Control",
+        "Motion Control 3"
       ]
     },
     {
@@ -359,7 +360,8 @@
         }
       ],
       "used_by": [
-        "Video Generator"
+        "Video Generator",
+        "Motion Control 3"
       ]
     },
     {
@@ -406,6 +408,16 @@
       ],
       "nodes": [
         {
+          "name": "ComfyUI_Nvidia_VFX_Nodes",
+          "repo": "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes",
+          "ref": "892515e3eb9a4920a131a502a047e47adca9eb0d"
+        },
+        {
+          "name": "ComfyUI-Lokken-VideoTools",
+          "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
+          "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
+        },
+        {
           "name": "ComfyUI-VideoHelperSuite",
           "repo": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite",
           "ref": "main"
@@ -428,7 +440,8 @@
         }
       ],
       "used_by": [
-        "Motion Control"
+        "Motion Control",
+        "Motion Control 3"
       ]
     },
     {
@@ -530,7 +543,8 @@
       "description": "הדמות שלך עושה את התנועה מסרטון אחר, עם הפנים, הבגדים והרקע שלה. ‏אסור להשתמש בסרטון או בתמונה של אדם אמיתי.",
       "min_comfyui": "0.47.3",
       "used_by": [
-        "Motion Control 2"
+        "Motion Control 2",
+        "Motion Control 3"
       ],
       "nodes": [
         {
@@ -606,7 +620,8 @@
       "description": "שני מנועים נוספים ל-Motion Control 2: מהיר ב-6 צעדים, ומלא ב-40 צעדים. ‏לא חובה.",
       "min_comfyui": "0.47.3",
       "used_by": [
-        "Motion Control 2"
+        "Motion Control 2",
+        "Motion Control 3"
       ],
       "nodes": [],
       "files": [
@@ -638,7 +653,8 @@
       "min_comfyui": "0.47.3",
       "used_by": [
         "Video Generator",
-        "Motion Control 2"
+        "Motion Control 2",
+        "Motion Control 3"
       ],
       "nodes": [],
       "files": [
@@ -649,6 +665,73 @@
           "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
           "url": "https://huggingface.co/Comfy-Org/frame_interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
           "license": "MIT"
+        }
+      ]
+    },
+    {
+      "id": "h3-face-fix",
+      "name": "H3 Face Fix",
+      "tag": "Finishing",
+      "variant": "H3 FaceRefine + face detector",
+      "gpu": 48,
+      "description": "מתקן פנים נמרחות בסרטון מוכן: עוקב אחרי הפנים, יוצר אותן מחדש בגדול עם MiniMax H3, ומחזיר אותן למקום. ‏צריך גם את החבילה MiniMax H3. ‏לא חובה.",
+      "min_comfyui": "0.47.3",
+      "used_by": [
+        "Motion Control 3"
+      ],
+      "nodes": [
+        {
+          "name": "ComfyUI-H3-FaceRefine",
+          "repo": "https://github.com/Carasibana/ComfyUI-H3-FaceRefine",
+          "ref": "9b4a7c13493272b2341d57d28739686a11f891e8",
+          "pip": [
+            "matplotlib",
+            "pyyaml",
+            "requests",
+            "scipy",
+            "psutil",
+            "polars"
+          ],
+          "pip_no_deps": [
+            "ultralytics==8.3.240",
+            "ultralytics-thop==2.2.7"
+          ],
+          "pip_if_missing": {
+            "cv2": "opencv-python-headless"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "face_yolov8m.pt",
+          "folder": "ultralytics/bbox",
+          "size": 52026019,
+          "sha256": "717923c19b3f4bbf5250b728f1fa6b2cb72a33aed1d236ea9caf0e21ad943e5f",
+          "url": "https://huggingface.co/Bingsu/adetailer/resolve/53cc19de382014514d9d4038601d261a7faa9b7b/face_yolov8m.pt",
+          "license": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "id": "h3-swap-lora",
+      "name": "H3 Character Swap LoRA",
+      "tag": "LoRA",
+      "variant": "v1.5, identity",
+      "gpu": 48,
+      "description": "LoRA לשמירת הזהות ב-MiniMax H3, למקום ה-LoRA במנוע A של Motion Control 3. ‏ניסיוני: נבנה לגרסה אחרת של H3 ולא נבדק עם Viggle. ‏לא חובה.",
+      "min_comfyui": "0.47.3",
+      "used_by": [
+        "Motion Control 3"
+      ],
+      "nodes": [],
+      "files": [
+        {
+          "name": "h3_character_swap_v1.5.safetensors",
+          "folder": "loras",
+          "size": 155110792,
+          "sha256": "8f2c3c3eba161df8d0c6099598b4730f641f5ce01e04cd16d2427cff8a35218f",
+          "url": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA/resolve/2bc2ba34ec8b9f5bee7bddf33aa1522b8534a60f/h3_character_swap_v1.5.safetensors",
+          "license": "MiniMax H3 Community License"
         }
       ]
     },
@@ -898,6 +981,21 @@
       ],
       "optional": [
         "wan-animate2-base",
+        "rife"
+      ]
+    },
+    {
+      "name": "Motion Control 3",
+      "needs": [
+        "qwen21",
+        "viggle",
+        "wan-animate2"
+      ],
+      "optional": [
+        "wan-animate2-base",
+        "minimax-h3",
+        "h3-face-fix",
+        "h3-swap-lora",
         "rife"
       ]
     }
