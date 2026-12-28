@@ -1,0 +1,5 @@
+Lestat Video Tools
+
+Our own code. It contains no model and no code from other projects.
+The Wan numbers in nodes.py (16 frames a second, 81 frames in a clip) are those of Wan 2.2 14B, Apache-2.0:
+https://github.com/Wan-Video/Wan2.2

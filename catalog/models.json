@@ -1,5 +1,5 @@
 {
-  "version": "0.9.1",
+  "version": "0.10.0",
   "note": "קטלוג בבדיקה. ‏הרישיונות של ה-LoRAs מ-Civitai ושל מודל המסכה עוד לא נבדקו, ובודקים אותם לפני מכירה.",
   "packs": [
     {
@@ -260,7 +260,7 @@
       "tag": "Video",
       "variant": "10Eros Max 8-step Turbo",
       "gpu": 48,
-      "description": "וידאו עם קול וסאונד מתמונה אחת של הדמות. ‏צריך כרטיס Nvidia RTX עם 48GB. ‏דמויות AI בדויות ובגירות בלבד.",
+      "description": "מנוע וידאו נוסף ל-Video Generator, ששומר על הפנים לפי תמונת ייחוס. ‏לא חובה. ‏צריך כרטיס Nvidia RTX עם 48GB. ‏דמויות AI בדויות ובגירות בלבד.",
       "min_comfyui": "0.45.0",
       "files": [
         {
@@ -364,6 +364,10 @@
           "name": "ComfyUI-Lokken-VideoTools",
           "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
           "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
+        },
+        {
+          "name": "ComfyUI-Lestat-VideoTools",
+          "local": true
         }
       ],
       "used_by": [
@@ -525,7 +529,7 @@
       "tag": "Video",
       "variant": "22B distilled, int8",
       "gpu": 48,
-      "description": "מנוע וידאו שני ל-Video Generator: מהיר יותר, עד 20 שניות, עם סאונד. ‏לפני ההתקנה מאשרים את התנאים שלו ב-Hugging Face.",
+      "description": "המנוע הראשי של ה-Video Generator: וידאו מתמונה אחת, עד 20 שניות, עם סאונד רקע ואפקטים. ‏לפני ההתקנה מאשרים את התנאים שלו ב-Hugging Face.",
       "min_comfyui": "0.47.3",
       "used_by": [
         "Video Generator"
@@ -550,6 +554,10 @@
           "name": "ComfyUI-Lokken-VideoTools",
           "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
           "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
+        },
+        {
+          "name": "ComfyUI-Lestat-VideoTools",
+          "local": true
         }
       ],
       "files": [
@@ -626,14 +634,121 @@
       ]
     },
     {
+      "id": "wan22",
+      "name": "Wan 2.2",
+      "tag": "Video",
+      "variant": "I2V 14B, fp8",
+      "gpu": 48,
+      "description": "וידאו מתמונה אחת, עד 5 שניות לקליפ, עם הקול שלכם ועם סנכרון שפתיים. ‏כולל LoRA אחד של ריאליזם ומצב מהיר לבדיקות. ‏ל-LoRA הזה צריך מפתח של Civitai ב-Settings. ‏דמויות AI בדויות ובגירות בלבד.",
+      "min_comfyui": "0.47.3",
+      "used_by": [
+        "Wan 2.2 Video"
+      ],
+      "nodes": [
+        {
+          "name": "rgthree-comfy",
+          "repo": "https://github.com/rgthree/rgthree-comfy",
+          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
+        },
+        {
+          "name": "ComfyUI-KJNodes",
+          "repo": "https://github.com/kijai/ComfyUI-KJNodes",
+          "ref": "main"
+        },
+        {
+          "name": "ComfyUI_Nvidia_VFX_Nodes",
+          "repo": "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes",
+          "ref": "892515e3eb9a4920a131a502a047e47adca9eb0d"
+        },
+        {
+          "name": "ComfyUI-Lokken-VideoTools",
+          "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
+          "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
+        },
+        {
+          "name": "ComfyUI-Lestat-VideoTools",
+          "local": true
+        }
+      ],
+      "files": [
+        {
+          "name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+          "folder": "diffusion_models",
+          "size": 14294742832,
+          "sha256": "6122e79d55e0f235698d11d657f3b196c5273c830da00b2b013c5a048d5e6a42",
+          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+          "folder": "diffusion_models",
+          "size": 14294742832,
+          "sha256": "5471a457b6ac404202a5fbe6c11595a3d5641fc766b00f38763f72303fffc21e",
+          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "folder": "text_encoders",
+          "size": 6735906897,
+          "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "wan_2.1_vae.safetensors",
+          "folder": "vae",
+          "size": 253815318,
+          "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/vae/wan_2.1_vae.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+          "folder": "loras",
+          "size": 1226977424,
+          "sha256": "d176c808d6fc461999b68e321efcb7501b20b8c3797523ed0df14f7d1deff11e",
+          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+          "folder": "loras",
+          "size": 1226977424,
+          "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9",
+          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+          "license": "Apache-2.0"
+        },
+        {
+          "name": "detailz-wan.safetensors",
+          "folder": "loras",
+          "size": 306807616,
+          "sha256": "6e87dccd1ce65ceba4ab9590bf59bb5fe1a73edc8eba622a413862eaa8818f87",
+          "url": "https://civitai.com/api/download/models/1565668?fileId=1465488",
+          "license": "Civitai: images may be sold, the file itself may not",
+          "needs": "civitai"
+        },
+        {
+          "name": "rife_v4.26.safetensors",
+          "folder": "frame_interpolation",
+          "size": 22674688,
+          "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
+          "url": "https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
+          "license": "MIT"
+        }
+      ]
+    },
+    {
       "id": "latentsync",
       "name": "LatentSync 1.6",
       "tag": "Lip sync",
       "variant": "512 px, best quality",
       "gpu": 24,
-      "description": "מתקן את תנועת השפתיים בסרטון מוכן לפי הקול. ‏חד יותר ואיטי יותר מ-MuseTalk. ‏לא חובה.",
+      "description": "מזיז את השפתיים שלה לפי קובץ הקול שלכם. ‏צריך אותו ב-Video Generator וב-Wan 2.2 Video. ‏ב-Lip Sync הוא מתקן סרטון שכבר קיים, חד יותר ואיטי יותר מ-MuseTalk.",
       "min_comfyui": "0.47.3",
       "used_by": [
+        "Video Generator",
+        "Wan 2.2 Video",
         "Lip Sync"
       ],
       "nodes": [
@@ -857,11 +972,20 @@
     {
       "name": "Video Generator",
       "needs": [
-        "minimax-h3"
+        "ltx25",
+        "latentsync"
       ],
       "optional": [
-        "ltx25"
+        "minimax-h3"
       ]
+    },
+    {
+      "name": "Wan 2.2 Video",
+      "needs": [
+        "wan22",
+        "latentsync"
+      ],
+      "optional": []
     },
     {
       "name": "Motion Control",
