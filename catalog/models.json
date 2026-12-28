@@ -1,5 +1,5 @@
 {
-  "version": "0.10.1",
+  "version": "0.10.2",
   "note": "קטלוג בבדיקה. ‏הרישיונות של ה-LoRAs מ-Civitai ושל מודל המסכה עוד לא נבדקו, ובודקים אותם לפני מכירה.",
   "packs": [
     {
@@ -788,6 +788,10 @@
           ],
           "pip_if_missing": {
             "cv2": "opencv-python-headless"
+          },
+          "apt": {
+            "libEGL.so.1": "libegl1",
+            "libGLESv2.so.2": "libgles2"
           }
         }
       ],
@@ -866,6 +870,10 @@
           ],
           "pip_if_missing": {
             "cv2": "opencv-python-headless"
+          },
+          "apt": {
+            "libEGL.so.1": "libegl1",
+            "libGLESv2.so.2": "libgles2"
           }
         }
       ],

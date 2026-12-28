@@ -32,7 +32,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
 CATALOG = Path(os.environ.get("LESTAT_CATALOG", HERE.parent / "catalog" / "models.json"))
@@ -74,6 +74,8 @@ tokens = {"hf": os.environ.get("HF_TOKEN", ""), "civitai": os.environ.get("CIVIT
 # ComfyUI loads custom nodes only when it starts. After a node install the installer restarts it by itself,
 # once ComfyUI is idle. status: "" | waiting | restarting | ready | manual | failed
 restart = {"status": "", "at": 0.0, "installed": 0.0}
+libs_missing = set()           # node packs whose system libraries are not in this container (see system_libs)
+apt_lock = threading.Lock()
 updating = False               # an update is running: no new jobs until it is over
 
 
@@ -132,7 +134,7 @@ def node_present(n):
     if DEMO:
         return n["name"] in demo_nodes
     d = NODES / n["name"]
-    if not d.is_dir():
+    if not d.is_dir() or n["name"] in libs_missing:
         return False
     if n.get("files"):
         return all((d / f["name"]).is_file() for f in n["files"])
@@ -554,7 +556,47 @@ def demo_download(job, step):
         demo_models.append({"folder": step["folder"], "name": step["name"], "size": size})
 
 
+def missing_libs(step):
+    """The system libraries this node pack needs that ComfyUI's Python cannot load."""
+    test = "import ctypes, sys\nfor n in sys.argv[1:]:\n    try: ctypes.CDLL(n)\n    except OSError: print(n)"
+    p = subprocess.run([COMFY_PY, "-c", test, *step["apt"]], capture_output=True, text=True, timeout=60)
+    return p.stdout.split()
+
+
+def system_libs(step):
+    """Install the system libraries of a node pack. "apt": {library file: Ubuntu package}.
+
+    MediaPipe (the face finder of the lip-sync tools) loads libEGL and libGLESv2, and the pod image has neither.
+    They live on the container's own disk, so a restarted pod loses them while the node pack stays on the volume."""
+    with apt_lock:
+        need = missing_libs(step)
+        if need:
+            libs_missing.add(step["name"])
+            apt = ["env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "-o", "DPkg::Lock::Timeout=120", "-o", "Acquire::Retries=3"]
+            # The result of the update is not checked: one unreachable third-party source must not stop the install.
+            subprocess.run(apt + ["update"], capture_output=True, timeout=600)
+            run(apt + ["install", "-y", "--no-install-recommends", *sorted({step["apt"][n] for n in need})], "apt-get install")
+            need = missing_libs(step)
+            if need:
+                raise UserError(f"{step['name']} still misses a system library: {', '.join(need)}.")
+        libs_missing.discard(step["name"])
+
+
+def repair_libs():
+    """At start: node packs that are already installed get the system libraries this container does not have."""
+    for n in {n["name"]: n for p in catalog()["packs"] for n in p.get("nodes", []) if n.get("apt")}.values():
+        if (NODES / n["name"]).is_dir():
+            try:
+                system_libs(n)
+                print(f"system libraries of {n['name']}: ok", flush=True)
+            except Exception as e:  # shown as not installed: the Install button tries again
+                libs_missing.add(n["name"])
+                print(f"system libraries of {n['name']}: {type(e).__name__}: {e}", flush=True)
+
+
 def install_node(job, step):
+    if step.get("apt") and not DEMO:
+        system_libs(step)
     if node_present(step):
         return
     if DEMO:
@@ -826,6 +868,8 @@ def act_update(_):
             raise UserError("Wait until the installs are finished, then update.")
         if restart["status"] in ("waiting", "restarting"):
             raise UserError("ComfyUI is about to restart. Try again in a minute.")
+        if apt_lock.locked():
+            raise UserError("Still installing system libraries. Try again in a minute.")
         updating = True
     done = False
     try:
@@ -856,6 +900,8 @@ def act_update(_):
             updating = False
     if new_app:
         threading.Thread(target=reexec, daemon=True).start()
+    elif changed:
+        threading.Thread(target=repair_libs, daemon=True).start()
     message = ("Updated. New packs: " + ", ".join(added) + ".") if added else "Updated." if changed else "You have the newest version."
     return {"changed": changed, "message": message}
 
@@ -1159,6 +1205,8 @@ def main():
         print(f"WARNING: no COMFYUI_PASSWORD or LESTAT_PASSWORD of {MIN_PASSWORD}+ characters is set, so nobody can sign in.", flush=True)
     threading.Thread(target=worker, daemon=True).start()
     threading.Thread(target=restarter, daemon=True).start()
+    if not DEMO:
+        threading.Thread(target=repair_libs, daemon=True).start()
     print(f"Lestat installer {VERSION} on port {a.port}{' (demo)' if DEMO else ''}", flush=True)
     ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
 
