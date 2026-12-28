@@ -1,5 +1,5 @@
 {
-  "version": "0.10.0",
+  "version": "0.10.1",
   "note": "קטלוג בבדיקה. ‏הרישיונות של ה-LoRAs מ-Civitai ושל מודל המסכה עוד לא נבדקו, ובודקים אותם לפני מכירה.",
   "packs": [
     {
@@ -112,7 +112,8 @@
           "size": 7116801326,
           "sha256": "0efb5aeb2b372025042e320c2e35c66ec6681ef54ad5de88a652ab19cc63ad92",
           "url": "https://civitai.com/api/download/models/3370753?fileId=3258921",
-          "license": "Qwen Research License (non-commercial) + Civitai terms of the RedCraft author"
+          "license": "Qwen Research License (non-commercial) + Civitai terms of the RedCraft author",
+          "needs": "civitai"
         },
         {
           "name": "qwen3vl_8b_bf16.safetensors",
@@ -136,7 +137,8 @@
           "size": 79744352,
           "sha256": "83aba822ad8ee10a1e836828f5088259d93bce7b5f3419b46dbc0258c2be46a9",
           "url": "https://civitai.com/api/download/models/3357315?fileId=3244894",
-          "license": "Civitai: commercial use allowed by the author"
+          "license": "Civitai: commercial use allowed by the author",
+          "needs": "civitai"
         },
         {
           "name": "lenovo_qwen21.safetensors",
@@ -205,7 +207,8 @@
           "size": 507591212,
           "sha256": "0dbbe0baeca04c2b98d2f3809c6f595608939809c88b695ba971368f17c874b8",
           "url": "https://civitai.com/api/download/models/3068442",
-          "license": "Civitai: commercial use allowed by the author"
+          "license": "Civitai: commercial use allowed by the author",
+          "needs": "civitai"
         }
       ],
       "nodes": [],
@@ -269,7 +272,8 @@
           "size": 21055726440,
           "sha256": "c3400d3d95600cc8afae65366a4c5c9ce861125f2425e860b77f9319593812a0",
           "url": "https://civitai.com/api/download/models/3429412?fileId=3346133",
-          "license": "MiniMax H3 Community License + Civitai: see the author's terms"
+          "license": "MiniMax H3 Community License + Civitai: see the author's terms",
+          "needs": "civitai"
         },
         {
           "name": "minimax-h3-facial-realism-closeup-cp2000.safetensors",
@@ -285,7 +289,8 @@
           "size": 77580824,
           "sha256": "e5c8c275af58663a664ad2922cc10a248bff70b941043375d2c82d9cc55b7030",
           "url": "https://civitai.com/api/download/models/3229050?fileId=3111384",
-          "license": "Civitai: no selling allowed by the author"
+          "license": "Civitai: no selling allowed by the author",
+          "needs": "civitai"
         },
         {
           "name": "H3_VBVR_Pro-V2.safetensors",
@@ -293,7 +298,8 @@
           "size": 1240538680,
           "sha256": "cb3e9f2e395f63e0325213c0b802f26e6d4b6b1caf3f714a969b9aa56242bccb",
           "url": "https://civitai.com/api/download/models/3449495?fileId=3349187",
-          "license": "Civitai: commercial use allowed by the author"
+          "license": "Civitai: commercial use allowed by the author",
+          "needs": "civitai"
         },
         {
           "name": "h3_Better_NSFW_Motion_V1.safetensors",
@@ -301,7 +307,8 @@
           "size": 298261888,
           "sha256": "15615bf5aef77b974dba6cd109c547fb8a9a5d36a68fd38b3bd3578e59d3545a",
           "url": "https://civitai.com/api/download/models/3257589?fileId=3140780",
-          "license": "Civitai: commercial use allowed by the author"
+          "license": "Civitai: commercial use allowed by the author",
+          "needs": "civitai"
         },
         {
           "name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
@@ -621,7 +628,8 @@
           "size": 428150664,
           "sha256": "0ff35e80286f845cc5ab9271a8310c3fe0dd8f1e9cecef7a728eb6a9629a4c20",
           "url": "https://civitai.com/api/download/models/3451242?fileId=3351357",
-          "license": "Civitai: no selling allowed by the author"
+          "license": "Civitai: no selling allowed by the author",
+          "needs": "civitai"
         },
         {
           "name": "rife_v4.26.safetensors",
