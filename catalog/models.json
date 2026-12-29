@@ -1,5 +1,5 @@
 {
-  "version": "0.10.2",
+  "version": "0.11.0",
   "note": "קטלוג בבדיקה. ‏הרישיונות של ה-LoRAs מ-Civitai ושל מודל המסכה עוד לא נבדקו, ובודקים אותם לפני מכירה.",
   "packs": [
     {
@@ -263,7 +263,7 @@
       "tag": "Video",
       "variant": "10Eros Max 8-step Turbo",
       "gpu": 48,
-      "description": "מנוע וידאו נוסף ל-Video Generator, ששומר על הפנים לפי תמונת ייחוס. ‏לא חובה. ‏צריך כרטיס Nvidia RTX עם 48GB. ‏דמויות AI בדויות ובגירות בלבד.",
+      "description": "יוצר סרטון מדבר מתמונה אחת של הדמות, עם סאונד ותנועת שפתיים. ‏צריך כרטיס Nvidia RTX עם 48GB. ‏דמויות AI בדויות ובגירות בלבד.",
       "min_comfyui": "0.45.0",
       "files": [
         {
@@ -341,14 +341,6 @@
           "sha256": "043e5a48e161610ef6c3ea974645220354d06fa618abca15f76d084812eb55c2",
           "url": "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors",
           "license": "Apache-2.0"
-        },
-        {
-          "name": "rife_v4.26.safetensors",
-          "folder": "frame_interpolation",
-          "size": 22674688,
-          "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
-          "url": "https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
-          "license": "MIT"
         }
       ],
       "nodes": [
@@ -371,15 +363,10 @@
           "name": "ComfyUI-Lokken-VideoTools",
           "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
           "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
-        },
-        {
-          "name": "ComfyUI-Lestat-VideoTools",
-          "local": true
         }
       ],
       "used_by": [
-        "Video Generator",
-        "Motion Control"
+        "Video Generator"
       ]
     },
     {
@@ -388,7 +375,7 @@
       "tag": "Video",
       "variant": "Swap, int8 on MiniMax H3",
       "gpu": 48,
-      "description": "מחליף דמות AI אחת באחרת בסרטון AI קיים, עם אותה תנועה, מצלמה וסאונד. ‏כולל כבר את הכלים הקטנים של FACE FIX ו-SMOOTH. ‏חולק 33GB עם MiniMax H3, ולכן הם יורדים פעם אחת. ‏אסור להשתמש בסרטון או בתמונה של אדם אמיתי.",
+      "description": "מכניס את הדמות שלכם במקום הדמות שבסרטון AI קיים, עם אותה תנועה, מצלמה וסאונד. ‏צריך יחד איתו את Qwen Image 2.1. ‏אסור להשתמש בסרטון או בתמונה של אדם אמיתי.",
       "min_comfyui": "0.47.3",
       "files": [
         {
@@ -400,11 +387,11 @@
           "license": "MiniMax H3 Community License"
         },
         {
-          "name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+          "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
           "folder": "text_encoders",
-          "size": 27141342152,
-          "sha256": "bc2ced0fbea64757fa9acddccfc0b3f4819d1dcf1da6c124d690d368be283923",
-          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+          "size": 15687142551,
+          "sha256": "35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
           "license": "MiniMax H3 Community License"
         },
         {
@@ -422,64 +409,9 @@
           "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
           "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
           "license": "MiniMax H3 Community License"
-        },
-        {
-          "name": "bfs_body_swap_v1.0_qwen_2.1.safetensors",
-          "folder": "loras",
-          "size": 209753576,
-          "url": "https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/resolve/main/bfs_body_swap_v1.0_qwen_2.1.safetensors",
-          "sha256": "7dc0a53aba4dbc70c204f498936a619d226559da11011f748c389189af46b664",
-          "license": "MIT"
-        },
-        {
-          "name": "mediapipe_face_fp32.safetensors",
-          "folder": "detection",
-          "size": 5423900,
-          "url": "https://huggingface.co/Comfy-Org/mediapipe/resolve/main/detection/mediapipe_face_fp32.safetensors",
-          "sha256": "a98c4806081d40eba35102a0f6dc0000c2e1388b72cf24e691703d0605bd888a",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "face_yolov8m.pt",
-          "folder": "ultralytics/bbox",
-          "size": 52026019,
-          "sha256": "717923c19b3f4bbf5250b728f1fa6b2cb72a33aed1d236ea9caf0e21ad943e5f",
-          "url": "https://huggingface.co/Bingsu/adetailer/resolve/53cc19de382014514d9d4038601d261a7faa9b7b/face_yolov8m.pt",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "h3_character_swap_v1.5.safetensors",
-          "folder": "loras",
-          "size": 155110792,
-          "sha256": "8f2c3c3eba161df8d0c6099598b4730f641f5ce01e04cd16d2427cff8a35218f",
-          "url": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA/resolve/2bc2ba34ec8b9f5bee7bddf33aa1522b8534a60f/h3_character_swap_v1.5.safetensors",
-          "license": "MiniMax H3 Community License"
-        },
-        {
-          "name": "rife_v4.26.safetensors",
-          "folder": "frame_interpolation",
-          "size": 22674688,
-          "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
-          "url": "https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
-          "license": "MIT"
         }
       ],
       "nodes": [
-        {
-          "name": "rgthree-comfy",
-          "repo": "https://github.com/rgthree/rgthree-comfy",
-          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
-        },
-        {
-          "name": "ComfyUI_Nvidia_VFX_Nodes",
-          "repo": "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes",
-          "ref": "892515e3eb9a4920a131a502a047e47adca9eb0d"
-        },
-        {
-          "name": "ComfyUI-Lokken-VideoTools",
-          "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
-          "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
-        },
         {
           "name": "ComfyUI-KJNodes",
           "repo": "https://github.com/kijai/ComfyUI-KJNodes",
@@ -502,24 +434,11 @@
           ]
         },
         {
-          "name": "ComfyUI-Lestat-FaceTools",
-          "local": true
-        },
-        {
-          "name": "ComfyUI-H3-FaceRefine",
-          "repo": "https://github.com/Carasibana/ComfyUI-H3-FaceRefine",
-          "ref": "9b4a7c13493272b2341d57d28739686a11f891e8",
+          "name": "ComfyUI-VideoHelperSuite",
+          "repo": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite",
+          "ref": "079c7abc852394afeec2f516696b13372e23fb35",
           "pip": [
-            "matplotlib",
-            "pyyaml",
-            "requests",
-            "scipy",
-            "psutil",
-            "polars"
-          ],
-          "pip_no_deps": [
-            "ultralytics==8.3.240",
-            "ultralytics-thop==2.2.7"
+            "imageio-ffmpeg"
           ],
           "pip_if_missing": {
             "cv2": "opencv-python-headless"
@@ -528,415 +447,6 @@
       ],
       "used_by": [
         "Motion Control"
-      ]
-    },
-    {
-      "id": "ltx25",
-      "name": "LTX-2.5",
-      "tag": "Video",
-      "variant": "22B distilled, int8",
-      "gpu": 48,
-      "description": "המנוע הראשי של ה-Video Generator: וידאו מתמונה אחת, עד 20 שניות, עם סאונד רקע ואפקטים. ‏לפני ההתקנה מאשרים את התנאים שלו ב-Hugging Face.",
-      "min_comfyui": "0.47.3",
-      "used_by": [
-        "Video Generator"
-      ],
-      "nodes": [
-        {
-          "name": "rgthree-comfy",
-          "repo": "https://github.com/rgthree/rgthree-comfy",
-          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
-        },
-        {
-          "name": "ComfyUI-KJNodes",
-          "repo": "https://github.com/kijai/ComfyUI-KJNodes",
-          "ref": "main"
-        },
-        {
-          "name": "ComfyUI_Nvidia_VFX_Nodes",
-          "repo": "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes",
-          "ref": "892515e3eb9a4920a131a502a047e47adca9eb0d"
-        },
-        {
-          "name": "ComfyUI-Lokken-VideoTools",
-          "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
-          "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
-        },
-        {
-          "name": "ComfyUI-Lestat-VideoTools",
-          "local": true
-        }
-      ],
-      "files": [
-        {
-          "name": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
-          "folder": "diffusion_models",
-          "size": 21504034224,
-          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
-          "license": "LTX Community License",
-          "needs": "huggingface",
-          "page": "https://huggingface.co/Lightricks/LTX-2.5"
-        },
-        {
-          "name": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
-          "folder": "text_encoders",
-          "size": 15372969374,
-          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
-          "license": "LTX Community License",
-          "needs": "huggingface",
-          "page": "https://huggingface.co/Lightricks/LTX-2.5"
-        },
-        {
-          "name": "ltx-2.5-video-vae-bf16.safetensors",
-          "folder": "vae",
-          "size": 1472223346,
-          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-bf16.safetensors",
-          "license": "LTX Community License",
-          "needs": "huggingface",
-          "page": "https://huggingface.co/Lightricks/LTX-2.5"
-        },
-        {
-          "name": "ltx-2.5-video-vae-conv-bf16.safetensors",
-          "folder": "vae",
-          "size": 1452269922,
-          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-video-vae-conv-bf16.safetensors",
-          "license": "LTX Community License",
-          "needs": "huggingface",
-          "page": "https://huggingface.co/Lightricks/LTX-2.5"
-        },
-        {
-          "name": "ltx-2.5-audio-vae-bf16.safetensors",
-          "folder": "vae",
-          "size": 364866540,
-          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors",
-          "license": "LTX Community License",
-          "needs": "huggingface",
-          "page": "https://huggingface.co/Lightricks/LTX-2.5"
-        },
-        {
-          "name": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
-          "folder": "latent_upscale_models",
-          "size": 995778752,
-          "url": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
-          "license": "LTX Community License",
-          "needs": "huggingface",
-          "page": "https://huggingface.co/Lightricks/LTX-2.5"
-        },
-        {
-          "name": "nafasp_ltx_25_500.safetensors",
-          "folder": "loras",
-          "size": 428150664,
-          "sha256": "0ff35e80286f845cc5ab9271a8310c3fe0dd8f1e9cecef7a728eb6a9629a4c20",
-          "url": "https://civitai.com/api/download/models/3451242?fileId=3351357",
-          "license": "Civitai: no selling allowed by the author",
-          "needs": "civitai"
-        },
-        {
-          "name": "rife_v4.26.safetensors",
-          "folder": "frame_interpolation",
-          "size": 22674688,
-          "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
-          "url": "https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
-          "license": "MIT"
-        }
-      ]
-    },
-    {
-      "id": "wan22",
-      "name": "Wan 2.2",
-      "tag": "Video",
-      "variant": "I2V 14B, fp8",
-      "gpu": 48,
-      "description": "וידאו מתמונה אחת, עד 5 שניות לקליפ, עם הקול שלכם ועם סנכרון שפתיים. ‏כולל LoRA אחד של ריאליזם ומצב מהיר לבדיקות. ‏ל-LoRA הזה צריך מפתח של Civitai ב-Settings. ‏דמויות AI בדויות ובגירות בלבד.",
-      "min_comfyui": "0.47.3",
-      "used_by": [
-        "Wan 2.2 Video"
-      ],
-      "nodes": [
-        {
-          "name": "rgthree-comfy",
-          "repo": "https://github.com/rgthree/rgthree-comfy",
-          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
-        },
-        {
-          "name": "ComfyUI-KJNodes",
-          "repo": "https://github.com/kijai/ComfyUI-KJNodes",
-          "ref": "main"
-        },
-        {
-          "name": "ComfyUI_Nvidia_VFX_Nodes",
-          "repo": "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes",
-          "ref": "892515e3eb9a4920a131a502a047e47adca9eb0d"
-        },
-        {
-          "name": "ComfyUI-Lokken-VideoTools",
-          "repo": "https://github.com/LordLocksley/ComfyUI-Lokken-VideoTools",
-          "ref": "049d273aa6544dbbc14410c4a90eaa7de8829a34"
-        },
-        {
-          "name": "ComfyUI-Lestat-VideoTools",
-          "local": true
-        }
-      ],
-      "files": [
-        {
-          "name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
-          "folder": "diffusion_models",
-          "size": 14294742832,
-          "sha256": "6122e79d55e0f235698d11d657f3b196c5273c830da00b2b013c5a048d5e6a42",
-          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
-          "folder": "diffusion_models",
-          "size": 14294742832,
-          "sha256": "5471a457b6ac404202a5fbe6c11595a3d5641fc766b00f38763f72303fffc21e",
-          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
-          "folder": "text_encoders",
-          "size": 6735906897,
-          "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
-          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "wan_2.1_vae.safetensors",
-          "folder": "vae",
-          "size": 253815318,
-          "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
-          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/vae/wan_2.1_vae.safetensors",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
-          "folder": "loras",
-          "size": 1226977424,
-          "sha256": "d176c808d6fc461999b68e321efcb7501b20b8c3797523ed0df14f7d1deff11e",
-          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
-          "folder": "loras",
-          "size": 1226977424,
-          "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9",
-          "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "detailz-wan.safetensors",
-          "folder": "loras",
-          "size": 306807616,
-          "sha256": "6e87dccd1ce65ceba4ab9590bf59bb5fe1a73edc8eba622a413862eaa8818f87",
-          "url": "https://civitai.com/api/download/models/1565668?fileId=1465488",
-          "license": "Civitai: images may be sold, the file itself may not",
-          "needs": "civitai"
-        },
-        {
-          "name": "rife_v4.26.safetensors",
-          "folder": "frame_interpolation",
-          "size": 22674688,
-          "sha256": "151874592c877740e5db11522f4514df569eeafb0a0fcb2696f16e9e8d317c94",
-          "url": "https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors",
-          "license": "MIT"
-        }
-      ]
-    },
-    {
-      "id": "latentsync",
-      "name": "LatentSync 1.6",
-      "tag": "Lip sync",
-      "variant": "512 px, best quality",
-      "gpu": 24,
-      "description": "מזיז את השפתיים שלה לפי קובץ הקול שלכם. ‏צריך אותו ב-Video Generator וב-Wan 2.2 Video. ‏ב-Lip Sync הוא מתקן סרטון שכבר קיים, חד יותר ואיטי יותר מ-MuseTalk.",
-      "min_comfyui": "0.47.3",
-      "used_by": [
-        "Video Generator",
-        "Wan 2.2 Video",
-        "Lip Sync"
-      ],
-      "nodes": [
-        {
-          "name": "rgthree-comfy",
-          "repo": "https://github.com/rgthree/rgthree-comfy",
-          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
-        },
-        {
-          "name": "ComfyUI-Vidlamp-LipSync",
-          "repo": "https://github.com/Stefanobeck/ComfyUI-Vidlamp-LipSync",
-          "ref": "505ef02899144d3647c6b5abc9b8cab7d4a3c920",
-          "pip": [
-            "diffusers==0.43.0",
-            "accelerate==1.16.0",
-            "omegaconf==2.4.0",
-            "einops",
-            "kornia",
-            "more-itertools",
-            "regex",
-            "absl-py~=2.3",
-            "flatbuffers~=25.9",
-            "sounddevice~=0.5",
-            "certifi",
-            "matplotlib"
-          ],
-          "pip_no_deps": [
-            "mediapipe==1.5.0"
-          ],
-          "pip_if_missing": {
-            "cv2": "opencv-python-headless"
-          },
-          "apt": {
-            "libEGL.so.1": "libegl1",
-            "libGLESv2.so.2": "libgles2"
-          }
-        }
-      ],
-      "files": [
-        {
-          "name": "latentsync_unet.pt",
-          "folder": "latentsync/LatentSync-1.6",
-          "size": 5072222488,
-          "sha256": "0a478e89eb660f82da4c35dbdde8a5adfb27f99d1b4e50edd03729e1e98316d3",
-          "url": "https://huggingface.co/ByteDance/LatentSync-1.6/resolve/main/latentsync_unet.pt",
-          "license": "CreativeML OpenRAIL++-M"
-        },
-        {
-          "name": "tiny.pt",
-          "folder": "latentsync/LatentSync-1.6/whisper",
-          "size": 75572083,
-          "sha256": "65147644a518d12f04e32d6f3b26facc3f8dd46e5390956a9424a650c0ce22b9",
-          "url": "https://huggingface.co/ByteDance/LatentSync-1.6/resolve/main/whisper/tiny.pt",
-          "license": "MIT"
-        },
-        {
-          "name": "config.json",
-          "folder": "latentsync/LatentSync-1.6/vae",
-          "size": 547,
-          "url": "https://huggingface.co/stabilityai/sd-vae-ft-mse/resolve/main/config.json",
-          "license": "MIT"
-        },
-        {
-          "name": "diffusion_pytorch_model.safetensors",
-          "folder": "latentsync/LatentSync-1.6/vae",
-          "size": 334643276,
-          "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
-          "url": "https://huggingface.co/stabilityai/sd-vae-ft-mse/resolve/main/diffusion_pytorch_model.safetensors",
-          "license": "MIT"
-        },
-        {
-          "name": "face_landmarker.task",
-          "folder": "mediapipe",
-          "size": 3758596,
-          "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-          "license": "Apache-2.0"
-        }
-      ]
-    },
-    {
-      "id": "musetalk",
-      "name": "MuseTalk 1.5",
-      "tag": "Lip sync",
-      "variant": "256 px, fast",
-      "gpu": 24,
-      "description": "מתקן את תנועת השפתיים בסרטון מוכן לפי הקול, מהר. ‏רך יותר בתקריב. ‏לא חובה.",
-      "min_comfyui": "0.47.3",
-      "used_by": [
-        "Lip Sync"
-      ],
-      "nodes": [
-        {
-          "name": "rgthree-comfy",
-          "repo": "https://github.com/rgthree/rgthree-comfy",
-          "ref": "bc48c6aaeca87bedbc14245d89f9bc6be37a630e"
-        },
-        {
-          "name": "ComfyUI-Lestat-MuseTalk",
-          "local": true,
-          "pip": [
-            "diffusers==0.43.0",
-            "accelerate==1.16.0",
-            "absl-py~=2.3",
-            "flatbuffers~=25.9",
-            "sounddevice~=0.5",
-            "certifi",
-            "matplotlib"
-          ],
-          "pip_no_deps": [
-            "mediapipe==1.5.0"
-          ],
-          "pip_if_missing": {
-            "cv2": "opencv-python-headless"
-          },
-          "apt": {
-            "libEGL.so.1": "libegl1",
-            "libGLESv2.so.2": "libgles2"
-          }
-        }
-      ],
-      "files": [
-        {
-          "name": "unet.pth",
-          "folder": "musetalk",
-          "size": 3400074924,
-          "sha256": "7ebf6c98c181e20838e4c0054e96e944ac60d5d692cc01db42839fe11b787007",
-          "url": "https://huggingface.co/TMElyralab/MuseTalk/resolve/main/musetalkV15/unet.pth",
-          "license": "See the MuseTalk model page"
-        },
-        {
-          "name": "musetalk.json",
-          "folder": "musetalk",
-          "size": 748,
-          "url": "https://huggingface.co/TMElyralab/MuseTalk/resolve/main/musetalkV15/musetalk.json",
-          "license": "See the MuseTalk model page"
-        },
-        {
-          "name": "config.json",
-          "folder": "musetalk/sd-vae-ft-mse",
-          "size": 547,
-          "url": "https://huggingface.co/stabilityai/sd-vae-ft-mse/resolve/main/config.json",
-          "license": "MIT"
-        },
-        {
-          "name": "diffusion_pytorch_model.safetensors",
-          "folder": "musetalk/sd-vae-ft-mse",
-          "size": 334643276,
-          "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
-          "url": "https://huggingface.co/stabilityai/sd-vae-ft-mse/resolve/main/diffusion_pytorch_model.safetensors",
-          "license": "MIT"
-        },
-        {
-          "name": "config.json",
-          "folder": "musetalk/whisper-tiny",
-          "size": 1983,
-          "url": "https://huggingface.co/openai/whisper-tiny/resolve/main/config.json",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "preprocessor_config.json",
-          "folder": "musetalk/whisper-tiny",
-          "size": 184990,
-          "url": "https://huggingface.co/openai/whisper-tiny/resolve/main/preprocessor_config.json",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "model.safetensors",
-          "folder": "musetalk/whisper-tiny",
-          "size": 151061672,
-          "sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395",
-          "url": "https://huggingface.co/openai/whisper-tiny/resolve/main/model.safetensors",
-          "license": "Apache-2.0"
-        },
-        {
-          "name": "face_landmarker.task",
-          "folder": "mediapipe",
-          "size": 3758596,
-          "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-          "license": "Apache-2.0"
-        }
       ]
     }
   ],
@@ -988,18 +498,7 @@
     {
       "name": "Video Generator",
       "needs": [
-        "ltx25",
-        "latentsync"
-      ],
-      "optional": [
         "minimax-h3"
-      ]
-    },
-    {
-      "name": "Wan 2.2 Video",
-      "needs": [
-        "wan22",
-        "latentsync"
       ],
       "optional": []
     },
@@ -1009,17 +508,7 @@
         "qwen21",
         "viggle"
       ],
-      "optional": [
-        "minimax-h3"
-      ]
-    },
-    {
-      "name": "Lip Sync",
-      "needs": [],
-      "optional": [
-        "latentsync",
-        "musetalk"
-      ]
+      "optional": []
     }
   ]
 }
