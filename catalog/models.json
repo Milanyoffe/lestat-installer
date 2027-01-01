@@ -1,5 +1,5 @@
 {
-  "version": "0.11.0",
+  "version": "0.11.1",
   "note": "קטלוג בבדיקה. ‏הרישיונות של ה-LoRAs מ-Civitai ושל מודל המסכה עוד לא נבדקו, ובודקים אותם לפני מכירה.",
   "packs": [
     {
@@ -111,9 +111,8 @@
           "folder": "diffusion_models",
           "size": 7116801326,
           "sha256": "0efb5aeb2b372025042e320c2e35c66ec6681ef54ad5de88a652ab19cc63ad92",
-          "url": "https://civitai.com/api/download/models/3370753?fileId=3258921",
-          "license": "Qwen Research License (non-commercial) + Civitai terms of the RedCraft author",
-          "needs": "civitai"
+          "url": "https://huggingface.co/cokeadrink/qwen-image-2.1/resolve/854c705d6923005639922489ea1179822a3fa7f0/diffusion_models/redqw21UNLOCKEDV2TI2I_redqw21UNLOCKEDV2_fp8.safetensors",
+          "license": "Qwen Research License (non-commercial) + Civitai terms of the RedCraft author"
         },
         {
           "name": "qwen3vl_8b_bf16.safetensors",
@@ -136,9 +135,8 @@
           "folder": "loras",
           "size": 79744352,
           "sha256": "83aba822ad8ee10a1e836828f5088259d93bce7b5f3419b46dbc0258c2be46a9",
-          "url": "https://civitai.com/api/download/models/3357315?fileId=3244894",
-          "license": "Civitai: commercial use allowed by the author",
-          "needs": "civitai"
+          "url": "https://huggingface.co/cxrmoon/qwen21-nsfw-loras/resolve/6a510059f27890917c654abb61030d50d6aea3c1/qwen21_nsfw_t2i_v2.safetensors",
+          "license": "Civitai: commercial use allowed by the author"
         },
         {
           "name": "lenovo_qwen21.safetensors",
@@ -206,9 +204,8 @@
           "folder": "vae",
           "size": 507591212,
           "sha256": "0dbbe0baeca04c2b98d2f3809c6f595608939809c88b695ba971368f17c874b8",
-          "url": "https://civitai.com/api/download/models/3068442",
-          "license": "Civitai: commercial use allowed by the author",
-          "needs": "civitai"
+          "url": "https://huggingface.co/LS110824/vae/resolve/5dda4d7058c32fe2efd54ee8f1b0a8117e974653/krea2RealVae_v10.safetensors",
+          "license": "Civitai: commercial use allowed by the author"
         }
       ],
       "nodes": [],
